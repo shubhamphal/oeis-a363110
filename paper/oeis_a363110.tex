@@ -1,0 +1,1020 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+\allowdisplaybreaks
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\leandecl}[1]{{\small\texttt{#1}}}
+
+\title[Modular Rationality and Modulo-4 Conjectures for OEIS A363110]{Modular Rationality, Universal Periodicity, and Resolution\\of the Modulo-4 Conjectures for OEIS A363110}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B50; Secondary 05A15, 11A07, 11B37, 11B83, 13F25}
+\keywords{Formal power series, modular rationality, periodic sequences modulo prime powers, supercongruences, $2$-adic valuation, cyclotomic polynomials, labeled rooted trees, OEIS A363110, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $A(x) = \sum_{n \ge 0} a(n) x^n \in \mathbb{Z}[[x]]$ be the integer formal power series defined by
+\[
+A(x) = \sum_{n \ge 0} x^n \prod_{k=1}^{n} \frac{k + (n - k + 1) x}{1 + k x + (n - k + 1) x^2},
+\]
+introduced by Paul D. Hanna on June 2, 2023 as sequence A363110 in the On-Line Encyclopedia of Integer Sequences and beginning $1,\allowbreak 1,\allowbreak 2,\allowbreak 4,\allowbreak 10,\allowbreak 28,\allowbreak 88,\allowbreak 306,\allowbreak 1158,\allowbreak 4730,\allowbreak 20722,\allowbreak 96776,\allowbreak 479340, \ldots$ Hanna proposed two modulo-$4$ periodicity conjectures: (1) $a(6n + k) \equiv 0 \pmod 4$ for all $n > 0$ and $k \in \{0, 5\}$, and (2) $a(6n + k) \equiv 2 \pmod 4$ for all $n > 0$ and $k \in \{1, 2, 3, 4\}$.
+We prove both conjectures unconditionally and place them inside a complete modular rationality, $p$-adic lifting, and periodicity theory for $A(x)$ across all positive integer moduli. For every integer $m \ge 1$, partitioning the defining sum over $n = a + q m$ ($0 \le a < m$, $q \ge 0$) expresses $A(x) \bmod m$ as a finite sum of $m$ closed-form geometric rational blocks $U_{m,a}(x) / V_{m,a}(x)$ in $(\mathbb{Z} / m\mathbb{Z})[[x]]$ with $V_{m,a}(0) = 1$, proving rationality of $A(x) \bmod m$ and ultimate periodicity of $(a(n) \bmod m)_{n \ge 0}$ for every $m \ge 1$. For every prime $p$, Fermat evaluation collapses all $p$ block denominators to the single $a$-independent polynomial $V_p(x) = 1 - \sum_{j=p-1}^{2p-2} x^j$, yielding $V_p(x) A(x) = U_p(x)$ in $\mathbb{F}_p[[x]]$; for every odd prime $p$, a combination of Wilson's congruence, quadratic symmetric-function evaluation, and double-sum interchange proves that $\deg U_p = 2p - 3 < 2p - 2$ with nonzero leading coefficient $(p + 1) / 2 \in \mathbb{F}_p$, establishing the sharp order-$(2p - 2)$ linear recurrence $a(n) \equiv \sum_{j=p-1}^{2p-2} a(n - j) \pmod p$ for all $n \ge 2p - 2$ and pure periodicity of $(a(n) \bmod p)_{n \ge 0}$ from $n = 0$. For every prime power $p^r$ ($r \ge 1$), we prove that $(1 - \sum_{j=p-1}^{2p-2} x^j)^{r p^{r-1}} A(x)$ is a polynomial in $(\mathbb{Z} / p^r \mathbb{Z})[x]$, prove via Newton's identities and Legendre's factorial-valuation bound that $V_{p^r, a+p}(x) = V_{p^r, a}(x)$ for all $a \ge 0$ (reducing the $p^r$ block denominators to at most $p$ distinct polynomials), and derive the explicit period $T_p p^{3r - 2}$ whenever $V_p(x) \mid (x^{T_p} - 1)$ in $\mathbb{F}_p[x]$, specializing to $3 \cdot 2^{3r - 2}$ modulo $2^r$, $24 \cdot 3^{3r - 2}$ modulo $3^r$, and $120 \cdot 5^{3r - 2}$ modulo $5^r$. Exploiting the two-denominator collapse modulo $32$, we determine the exact cyclotomic rational generating functions $(1 + x + x^2)^s A(x) = Q_{2^r}(x)$ modulo $2, 4, 8, 16, 32$ with $s = 0, 2, 3, 3, 5$ and exact minimal period-preperiod pairs $(1, 2), (6, 4), (12, 6), (24, 8), (48, 10)$, proving Hanna's conjectures (1) and (2), the complete $2$-adic valuation stratification up to $v_2 = 4$ (including $a(6n + 5) \equiv 8 \pmod{16}$ and $v_2(a(12n)) = 2$ for $n \ge 1$, $v_2(a(24n + 6)) = 3$, $v_2(a(48n + 42)) = 4$, and $32 \mid a(48n + 18)$ for $n \ge 0$), the exact rational generating functions and minimal period-preperiod pairs $(24, 0)$, $(72, 1)$, and $(120, 0)$ modulo $3$, $9$, and $5$ (with exact zero counts $8 / 24$ modulo $3$ and $24 / 120$ modulo $5$), and unconditional nonvanishing $a(n) \ne 0$ for every $n \not\equiv 210 \pmod{240}$. We also prove Hanna's three parametric telescoping identities over arbitrary commutative rings, the reflected quadratic factor-pairing identity, and the connection of each summand numerator $P_n(x) = \prod_{k=1}^{n} (k + (n - k + 1) x)$ with labeled rooted trees counted by increasing edges (OEIS A067948). Every definition and theorem is mechanically verified in Lean 4 with Mathlib.
+---
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+
+\subsection{The generating function A363110 and Hanna's conjectures}
+
+On June 2, 2023, Paul D. Hanna introduced in the On-Line Encyclopedia of Integer Sequences the integer sequence A363110 \cite{ref7}, titled ``G.f.: \texttt{Sum\_\allowbreak{}{n>=0} x\textasciicircum{}n * Product\_\allowbreak{}{k=1.\allowbreak{}.\allowbreak{}n} (k + (n-k+1)*x) / (1 + k*x + (n-k+1)*x\textasciicircum{}2).\allowbreak{}}'' For every pair of integers $n \ge 0$ and $1 \le k \le n$, the quadratic polynomial $1 + k x + (n - k + 1) x^2 \in \mathbb{Z}[x]$ has constant term $1$ and is therefore invertible in the formal power series ring $\mathbb{Z}[[x]]$, so each rational factor
+
+\begin{equation}\tag{1.1}
+F_{n,k}(x) = \frac{k + (n - k + 1) x}{1 + k x + (n - k + 1) x^2} \in \mathbb{Z}[[x]]
+\end{equation}
+
+and each $n$-th product summand
+
+\begin{equation}\tag{1.2}
+\begin{aligned}
+S_n(x) &= x^n \prod_{k=1}^{n} F_{n,k}(x) = \frac{x^n P_n(x)}{\prod_{k=1}^{n} (1 + k x + (n - k + 1) x^2)} \in x^n \mathbb{Z}[[x]], \\
+P_n(x) &= \prod_{k=1}^{n} (k + (n - k + 1) x),
+\end{aligned}
+\end{equation}
+
+lies in $\mathbb{Z}[[x]]$, with $S_0(x) = 1$ (empty product). Because $x^n \mid S_n(x)$, the infinite sum
+
+\begin{equation}\tag{1.3}
+A(x) = \sum_{n \ge 0} S_n(x) = \sum_{n \ge 0} a(n) x^n \in \mathbb{Z}[[x]], \qquad a(n) = [x^n] \sum_{j=0}^{n} S_j(x),
+\end{equation}
+
+converges coefficientwise in the $x$-adic topology on $\mathbb{Z}[[x]]$.
+
+The series $(1.3)$ combines two recurrent themes in Hanna's generating-function constructions: the one-sided parametric rational product sums A204064 \cite{ref4} and A204066 \cite{ref5} (both introduced by Paul D. Hanna on January 9, 2013, replacing the reflected weight $n - k + 1$ by $n$), and the symmetric product polynomial $P_n(x) = \prod_{k=1}^{n} (k + (n - k + 1) x)$ studied by Khidr and El-Desouky \cite{ref10}, by Cedric Chauve on OEIS A067948 \cite{ref2} (March 19, 2002) as the row enumerator of labeled rooted trees on $n + 1$ vertices by increasing edges (whose row sums $(n + 1)^n$ form OEIS A000169 \cite{ref12}, entered by N. J. A. Sloane), and by Paul D. Hanna on OEIS A316370 \cite{ref6} (July 12, 2018) in an exponential generating-function context. On A363110 \cite{ref7}, Hanna contrasted $(1.3)$ with the three closed-form parametric identities
+
+\begin{equation}\tag{1.4}
+\sum_{n \ge 0} x^n \prod_{k=1}^{n} \frac{b + k x}{1 + b x + k x^2} = \frac{1 + b x}{1 - x^2}, \qquad \sum_{n \ge 0} x^n \prod_{k=1}^{n} \frac{k + c x}{1 + k x + c x^2} = \frac{1 + c x^2}{1 - x},
+\end{equation}
+
+\begin{equation}\tag{1.5}
+\sum_{n \ge 0} x^n \prod_{k=1}^{n} \frac{b k + c k x}{1 + b k x + c k x^2} = \frac{1}{1 - b x - c x^2},
+\end{equation}
+
+valid for fixed parameters $b$ and $c$. Unlike $(1.4)$--$(1.5)$, in $(1.3)$ both linear weights $k$ and $n - k + 1$ vary simultaneously with the outer summation index $n$, preventing term-by-term telescoping over $\mathbb{Z}[[x]]$ and producing the rapidly growing integer sequence listed in Table 1 (whose leading contribution to $a(n)$ comes from $S_n(x) = n! \, x^n + O(x^{n+1})$, partially offset by alternating-sign tails of $S_j(x)$ for $j < n$). Nevertheless, Hanna formulated two striking modulo-$4$ periodicity conjectures \cite{ref7}:
+
+\begin{itemize}
+
+\item \textbf{Conjecture (H.1)} (first modulo-$4$ conjecture \cite{ref7}). \emph{For every integer $n > 0$ and every $k \in \{0, 5\}$, $a(6n + k) \equiv 0 \pmod 4$.}
+
+\item \textbf{Conjecture (H.2)} (second modulo-$4$ conjecture \cite{ref7}). \emph{For every integer $n > 0$ and every $k \in \{1, 2, 3, 4\}$, $a(6n + k) \equiv 2 \pmod 4$.}
+
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Initial terms $a(n)$ ($0 \le n \le 15$) of OEIS A363110, their $2$-adic valuations $v_2(a(n))$, and their least nonnegative residues modulo $4, 8, 16, 32, 3, 9,$ and $5$.}
+\label{tab:1}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & $a(n)$ & $v_2$ & $\bmod 4$ & $\bmod 8$ & $\bmod 16$ & $\bmod 32$ & $\bmod 3$ & $\bmod 9$ & $\bmod 5$ \\
+\midrule
+$0$ & $1$ & $0$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\
+$1$ & $1$ & $0$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\
+$2$ & $2$ & $1$ & $2$ & $2$ & $2$ & $2$ & $2$ & $2$ & $2$ \\
+$3$ & $4$ & $2$ & $0$ & $4$ & $4$ & $4$ & $1$ & $4$ & $4$ \\
+$4$ & $10$ & $1$ & $2$ & $2$ & $10$ & $10$ & $1$ & $1$ & $0$ \\
+$5$ & $28$ & $2$ & $0$ & $4$ & $12$ & $28$ & $1$ & $1$ & $3$ \\
+$6$ & $88$ & $3$ & $0$ & $0$ & $8$ & $24$ & $1$ & $7$ & $3$ \\
+$7$ & $306$ & $1$ & $2$ & $2$ & $2$ & $18$ & $0$ & $0$ & $1$ \\
+$8$ & $1158$ & $1$ & $2$ & $6$ & $6$ & $6$ & $0$ & $6$ & $3$ \\
+$9$ & $4730$ & $1$ & $2$ & $2$ & $10$ & $26$ & $2$ & $5$ & $0$ \\
+$10$ & $20722$ & $1$ & $2$ & $2$ & $2$ & $18$ & $1$ & $4$ & $2$ \\
+$11$ & $96776$ & $3$ & $0$ & $0$ & $8$ & $8$ & $2$ & $8$ & $1$ \\
+$12$ & $479340$ & $2$ & $0$ & $4$ & $12$ & $12$ & $0$ & $0$ & $0$ \\
+$13$ & $2507510$ & $1$ & $2$ & $6$ & $6$ & $22$ & $2$ & $2$ & $0$ \\
+$14$ & $13804014$ & $1$ & $2$ & $6$ & $14$ & $14$ & $0$ & $3$ & $4$ \\
+$15$ & $79718782$ & $1$ & $2$ & $6$ & $14$ & $30$ & $1$ & $4$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Notice in Table 1 that the threshold $n > 0$ in Conjectures (H.1) and (H.2) cannot be lowered to $n \ge 0$, since $a(0) = 1$, $a(1) = 1$, and $a(3) = 4 \equiv 0 \pmod 4$, whereas $a(4) = 10 \equiv 2 \pmod 4$ and $a(5) = 28 \equiv 0 \pmod 4$ already align with the periodic pattern (so the exact minimal preperiod modulo $4$ is $n_0 = 4$). Moreover, comparing $a(5) = 28$ ($v_2 = 2$) with $a(11) = 96776 \equiv 8 \pmod{16}$ ($v_2 = 3$) and $a(6) = 88$ ($v_2 = 3$) with $a(12) = 479340$ ($v_2 = 2$) indicates a much richer $2$-adic and all-modulus periodic structure underlying (H.1) and (H.2). In contrast to $n$-th root and algebraic generating-function congruences of the kind studied by Heninger, Rains, and Sloane \cite{ref8}, the series $A(x)$ is not presented by a polynomial equation over $\mathbb{Z}[x]$; instead, its reduction modulo \emph{every} positive integer $m$ becomes a genuine rational function in $(\mathbb{Z} / m\mathbb{Z})[[x]]$.
+
+\subsection{Statement of main results}
+
+Throughout, for an integer $m \ge 1$ we write $A_m(x) \in (\mathbb{Z} / m\mathbb{Z})[[x]]$ for the coefficientwise reduction of $A(x)$ modulo $m$, and for integers $T \ge 1$ and $n_0 \ge 0$ we say that $(a(n) \bmod m)_{n \ge 0}$ is \emph{periodic of period $T$ from $n_0$} if $a(n + T) \equiv a(n) \pmod m$ for every $n \ge n_0$, and has \emph{exact minimal period-preperiod pair $(T, n_0)$} if in addition no $1 \le T' < T$ is a period from any $N \ge 0$ and no $0 \le n_0' < n_0$ is a valid threshold for period $T$ (compare \cite{ref1,ref13}).
+
+Our first theorem establishes exact modular rationality of $A_m(x)$ for every $m \ge 1$ via a finite $m$-block geometric decomposition. For each $m \ge 1$ and $a \ge 0$, define over $\mathbb{Z} / m\mathbb{Z}$ the numerator and denominator polynomials
+
+\begin{equation}\tag{1.6}
+U_{m,a}(x) = x^a \left(\prod_{k=1}^{a} \bigl(k + (a + 1 - k) x\bigr)\right) \left(\prod_{k=a+1}^{m} \bigl(1 + k x + (a + 1 - k) x^2\bigr)\right) \in (\mathbb{Z} / m\mathbb{Z})[x],
+\end{equation}
+
+\begin{equation}\tag{1.7}
+V_{m,a}(x) = \prod_{k=1}^{m} \bigl(1 + k x + (a + 1 - k) x^2\bigr) - x^m \prod_{k=1}^{m} \bigl(k + (a + 1 - k) x\bigr) \in (\mathbb{Z} / m\mathbb{Z})[x],
+\end{equation}
+
+where for $a \ge m$ the second product in $(1.6)$ is empty and equals $1$. Note that $V_{m,a}(0) = 1$, so $V_{m,a}(x)$ is a unit in $(\mathbb{Z} / m\mathbb{Z})[[x]]$.
+
+\begin{theorem}[All-modulus block decomposition and modular rationality]
+
+Let $m \ge 1$ be an integer.
+
+\textup{(1)} In $(\mathbb{Z} / m\mathbb{Z})[[x]]$, each $V_{m,a}(x)$ is invertible and
+
+\begin{equation}\tag{1.8}
+A_m(x) = \sum_{a=0}^{m-1} U_{m,a}(x) \, V_{m,a}(x)^{-1}.
+\end{equation}
+
+\textup{(2)} Clearing denominators, there exist polynomials $P, Q \in (\mathbb{Z} / m\mathbb{Z})[x]$ with $Q(0) = 1$ such that $Q(x) A_m(x) = P(x)$ in $(\mathbb{Z} / m\mathbb{Z})[[x]]$; concretely, one may take $Q(x) = \prod_{a=0}^{m-1} V_{m,a}(x)$.
+
+\end{theorem}
+
+When $m = p$ is prime, all $p$ block denominators $V_{p,a}(x)$ collapse simultaneously to a single explicit $a$-independent polynomial of degree $2p - 2$, and for every odd prime $p$ the leading candidate term $x^{2p - 2}$ of the summed numerator cancels identically while the $x^{2p - 3}$ term survives with a universal nonzero coefficient.
+
+\begin{theorem}[Universal prime collapse, exact numerator degree, sharp recurrence, and pure periodicity]
+
+Let $p$ be a prime, and set
+
+\begin{equation}\tag{1.9}
+V_p(x) = 1 - \sum_{j=p-1}^{2p-2} x^j \in \mathbb{F}_p[x], \qquad U_p(x) = \sum_{a=0}^{p-1} U_{p,a}(x) \in \mathbb{F}_p[x].
+\end{equation}
+
+\textup{(1)} For every integer $a \ge 0$, $V_{p,a}(x) = V_p(x)$ in $\mathbb{F}_p[x]$, and consequently $V_p(x) A_p(x) = U_p(x)$ in $\mathbb{F}_p[[x]]$.\textup{
+2. }For every prime $p \ge 3$, $\deg U_p = 2p - 3$ and the leading coefficient of $U_p(x)$ is $[x^{2p-3}] U_p(x) = (p + 1) / 2 \ne 0$ in $\mathbb{F}_p$.\textup{
+3. }For every odd prime $p$ and every integer $n \ge 2p - 2$ (and for $p = 2$ whenever $n \ge 4$),
+
+\begin{equation}\tag{1.10}
+a(n) \equiv \sum_{j=p-1}^{2p-2} a(n - j) \pmod p,
+\end{equation}
+
+and for every odd prime $p$ the threshold $n = 2p - 2$ is sharp in the sense that at $n = 2p - 3$ the discrepancy is
+
+\begin{equation}\tag{1.11}
+a(2p - 3) - \sum_{j=p-1}^{2p-3} a(2p - 3 - j) \equiv \frac{p + 1}{2} \not\equiv 0 \pmod p.
+\end{equation}
+
+\textup{(4)} For every odd prime $p$, the sequence $(a(n) \bmod p)_{n \ge 0}$ is purely periodic from $n_0 = 0$: there exists $T \ge 1$ such that $a(n + T) \equiv a(n) \pmod p$ for all $n \ge 0$.
+
+\end{theorem}
+
+Notice the sharp dichotomy between $p = 2$ and odd primes $p \ge 3$ in Theorem 1.2: at $p = 2$, $V_2(x) = 1 - x - x^2 = 1 + x + x^2 \in \mathbb{F}_2[x]$ and $U_2(x) = (1 + x)(1 + x + x^2)$ has degree $3 > 2p - 2 = 2$, so $V_2(x)$ divides $U_2(x)$ completely, giving $A_2(x) = 1 + x$ and preperiod $n_0 = 2$ rather than pure periodicity. For every odd prime $p$, by contrast, both the constant term $V_p(0) = 1$ and the top coefficient $[x^{2p-2}] V_p(x) = -1$ are nonzero and $\deg U_p = 2p - 3 < \deg V_p = 2p - 2$, forcing pure periodicity from $n = 0$ (and never terminating as a polynomial).
+
+Our third theorem lifts Theorem 1.2 to arbitrary prime powers $p^r$ ($r \ge 1$) and arbitrary composite moduli $m \ge 1$, and establishes the $p$-periodicity of the prime-power block denominators $V_{p^r, a}(x)$ in the residue index $a$. Write $\widetilde{V}_{p,m}(x) = 1 - \sum_{j=p-1}^{2p-2} x^j \in (\mathbb{Z} / m\mathbb{Z})[x]$ for the canonical lift of $V_p(x)$.
+
+\begin{theorem}[Prime-power rationality, $p$-periodicity of block denominators, explicit $p$-adic periods, and universal ultimate periodicity]
+
+\textup{(1)} For every prime $p$ and integer $r \ge 1$, there exists $Q \in (\mathbb{Z} / p^r \mathbb{Z})[x]$ such that
+
+\begin{equation}\tag{1.12}
+\widetilde{V}_{p, p^r}(x)^{r p^{r-1}} A_{p^r}(x) = Q(x) \qquad \text{in } (\mathbb{Z} / p^r \mathbb{Z})[[x]].
+\end{equation}
+
+\textup{(2)} For every prime $p$, integer $r \ge 1$, and integer $a \ge 0$,
+
+\begin{equation}\tag{1.13}
+V_{p^r, a + p}(x) = V_{p^r, a}(x) \qquad \text{in } (\mathbb{Z} / p^r \mathbb{Z})[x].
+\end{equation}
+
+Thus at most $p$ distinct block denominators $V_{p^r, 0}(x), \ldots, V_{p^r, p-1}(x)$ appear in $(1.8)$ for $m = p^r$ (and in particular at most two for every power of $2$, depending only on the parity of $a$).\textup{
+3. }For every prime $p$, integer $r \ge 1$, and integer $T_p \ge 1$ such that $V_p(x) \mid (x^{T_p} - 1)$ in $\mathbb{F}_p[x]$, the sequence $(a(n) \bmod p^r)_{n \ge 0}$ is ultimately periodic of explicit period $T_p p^{3r - 2}$. In particular, $(a(n) \bmod 2^r)_{n \ge 0}$ is ultimately periodic of period $3 \cdot 2^{3r - 2}$ for every $r \ge 1$.\textup{
+4. }For every integer $m \ge 1$, there exist integers $T \ge 1$ and $N \ge 0$ such that $a(n + T) \equiv a(n) \pmod m$ for all $n \ge N$.
+
+\end{theorem}
+
+Note that in Theorem 1.3(4) ultimate periodicity is deduced across arbitrary composite moduli $m \ge 1$ via prime-power factorization and the Chinese remainder theorem from part (1), because for a general rational function $P(x) / Q(x)$ over $\mathbb{Z} / p^r \mathbb{Z}$ with $Q(0) = 1$, if the leading coefficient of $Q(x)$ is divisible by $p$ the reciprocal $Q(x)^{-1}$ still produces an ultimately periodic coefficient sequence by reducing $Q(x)$ modulo $p$ and applying Frobenius-binomial lifting to its unit-monic part.
+
+Our fourth theorem resolves Hanna's Conjectures (H.1) and (H.2) completely and pushes the $2$-adic analysis all the way through modulus $32 = 2^5$, determining the exact cyclotomic rational generating functions, exact minimal period-preperiod pairs, and complete $2$-adic valuation stratification up to $v_2 = 4$. Write $\Phi_3(x) = 1 + x + x^2$.
+
+\begin{theorem}[Exact cyclotomic rationality modulo $2, 4, 8, 16, 32$, resolution of Hanna's conjectures, and $2$-adic valuation stratification]
+
+\textup{(1)} In $(\mathbb{Z} / 2^r \mathbb{Z})[[x]]$ for $r = 1, 2, 3, 4, 5$, one has $\Phi_3(x)^{s_r} A_{2^r}(x) = Q_{2^r}(x)$ with $(s_1, s_2, s_3, s_4, s_5) = (0, 2, 3, 3, 5)$ and explicit numerators
+
+\begin{equation}\tag{1.14}
+Q_2(x) = 1 + x, \qquad Q_4(x) = 1 + 3x + 3x^2 + x^3 + 3x^4 + x^5 + 2x^7,
+\end{equation}
+
+\begin{equation}\tag{1.15}
+Q_8(x) = 1 + 4x + 3x^2 + 7x^3 + 7x^4 + x^5 + 4x^6 + 7x^7 + 2x^8 + 2x^9 + 4x^{11},
+\end{equation}
+
+\begin{equation}\tag{1.16}
+Q_{16}(x) = 1 + 4x + 11x^2 + 7x^3 + 15x^4 + 9x^5 + 4x^6 + 7x^7 + 10x^8 + 10x^9 + 4x^{11} + 8x^{12} + 8x^{13},
+\end{equation}
+
+\begin{equation}\tag{1.17}
+\begin{aligned} Q_{32}(x) &= 1 + 6x + 22x^2 + 27x^3 + 7x^4 + 6x^5 + 12x^6 + 31x^7 + 5x^8 + 4x^9 + 20x^{10} \\ &\quad + 13x^{11} + 30x^{12} + 30x^{13} + 28x^{15} + 8x^{16} + 8x^{17} + 16x^{19}. \end{aligned}
+\end{equation}
+
+\textup{(2)} The exact minimal period-preperiod pairs $(T, n_0)$ of $(a(n) \bmod 2^r)_{n \ge 0}$ for $r = 1, 2, 3, 4, 5$ are $(1, 2)$, $(6, 4)$, $(12, 6)$, $(24, 8)$, and $(48, 10)$, respectively. In particular, $2 \mid a(n)$ for every $n \ge 2$.\textup{
+3. }Both of Hanna's conjectures hold unconditionally: for every integer $n > 0$,
+
+\begin{equation}\tag{1.18}
+a(6n + k) \equiv 0 \pmod 4 \quad (k \in \{0, 5\}), \qquad a(6n + k) \equiv 2 \pmod 4 \quad (k \in \{1, 2, 3, 4\}).
+\end{equation}
+
+\textup{(4)} The $2$-adic valuation $v_2(a(n))$ obeys the following exact laws (covering all $48$ residue classes modulo $48$):\textup{
+   - }$v_2(a(6n + k)) = 1$ for all $n \ge 1$ and $k \in \{1, 2, 3, 4\}$;\textup{
+   - }$a(6n + 5) \equiv 8 \pmod{16}$, and hence $v_2(a(6n + 5)) = 3$, for all $n \ge 1$ (whereas $a(5) = 28$ has $v_2(a(5)) = 2$);\textup{
+   - }$v_2(a(12n)) = 2$ for all $n \ge 1$;\textup{
+   - }$v_2(a(24n + 6)) = 3$ for all $n \ge 0$;\textup{
+   - }$v_2(a(48n + 42)) = 4$ for all $n \ge 0$;\textup{
+   - }$32 \mid a(48n + 18)$ (so $v_2(a(48n + 18)) \ge 5$) for all $n \ge 0$.
+
+\end{theorem}
+
+Notice how dramatically Theorem 1.4(1) improves on the generic prime-power exponent $r \cdot 2^{r-1} = 80$ and generic period $3 \cdot 2^{13} = 24576$ at $r = 5$: the true denominator exponent is $s_5 = 5$ (and even $s_4 = 3 < 4$ at $r = 4$, owing to an extra factor of $\Phi_3(x)$ dividing the degree-$15$ numerator of $\Phi_3(x)^4 A_{16}(x)$), and the true minimal period modulo $2^r$ is $3 \cdot 2^{r-1}$ with minimal preperiod $2r$ for each $2 \le r \le 5$.
+
+Our fifth theorem determines the exact rational generating functions, minimal period-preperiod pairs, zero densities, and $p$-adic period towers for the odd moduli $m = 3, 9, 5$, combines the modulo-$32$ and modulo-$5$ classifications to establish unconditional nonvanishing $a(n) \ne 0$ on $239 / 240$ of all natural numbers, and certifies $a(0), \ldots, a(8)$.
+
+\begin{theorem}[Structure modulo $3, 9, 5$, unconditional nonvanishing on $239 / 240$ of $\mathbb{N}$, and initial terms]
+
+\textup{(1)} In $(\mathbb{Z} / 3\mathbb{Z})[[x]]$, $(1 - x^2 - x^3 - x^4) A_3(x) = 1 + x + x^2 + 2x^3$; $(a(n) \bmod 3)_{n \ge 0}$ has exact minimal period-preperiod pair $(24, 0)$, contains exactly $8$ zeros in $\{0, 1, \ldots, 23\}$ (namely $n \in \{7, 8, 12, 14, 17, 18, 19, 21\}$, density $1 / 3$), and lifts for every $r \ge 1$ to ultimate periodicity modulo $3^r$ of period $24 \cdot 3^{3r - 2}$.\textup{
+2. }In $(\mathbb{Z} / 9\mathbb{Z})[[x]]$,
+
+\begin{equation}\tag{1.19}
+(1 - x^2 - x^3 - x^4)^2 A_9(x) = 1 + x + 3x^4 + 8x^5 + x^7 + 6x^8,
+\end{equation}
+
+and $(a(n) \bmod 9)_{n \ge 0}$ has exact minimal period-preperiod pair $(72, 1)$ (not purely periodic, since $a(0) = 1 \not\equiv 4 \equiv a(72) \pmod 9$ because $\deg Q_9 = 8 = \deg (1 - x^2 - x^3 - x^4)^2$).\textup{
+3. }In $(\mathbb{Z} / 5\mathbb{Z})[[x]]$,
+
+\begin{equation}\tag{1.20}
+(1 - x^4 - x^5 - x^6 - x^7 - x^8) A_5(x) = 1 + x + 2x^2 + 4x^3 + 4x^4 + x^5 + 4x^6 + 3x^7;
+\end{equation}
+
+$(a(n) \bmod 5)_{n \ge 0}$ has exact minimal period-preperiod pair $(120, 0)$, contains exactly $24$ zeros in $\{0, 1, \ldots, 119\}$ (density $1 / 5$), and lifts for every $r \ge 1$ to ultimate periodicity modulo $5^r$ of period $120 \cdot 5^{3r - 2}$.\textup{
+4. }For every $n \ge 0$ with $n \not\equiv 18 \pmod{48}$, one has $a(n) \ne 0$; combining with part (3), for every $n \ge 0$ with $n \not\equiv 210 \pmod{240}$, one has $a(n) \ne 0$.\textup{
+5. }The initial terms $a(0), \ldots, a(8)$ are $1, 1, 2, 4, 10, 28, 88, 306, 1158$.
+
+\end{theorem}
+
+Note that in $(1.19)$ both the denominator exponent $2$ (versus $r p^{r-1} = 6$ in $(1.12)$) and the period $72$ (versus $24 \cdot 3^4 = 1944$) collapse sharply, and the preperiod $n_0 = 1$ modulo $9$ shows that the pure periodicity $n_0 = 0$ of Theorem 1.2(4) for odd primes $p$ does not persist in general to odd prime squares $p^2$.
+
+Finally, our sixth theorem proves all three of Hanna's comparison identities $(1.4)$--$(1.5)$ over an arbitrary commutative ring $R$ (in both denominator-cleared and inverted forms), together with the reflected factor-pairing identity for the denominators of $(1.3)$ and the basic combinatorial properties of the labeled-rooted-tree row polynomials $P_n(x)$ (row $n + 1$ of OEIS A067948 \cite{ref2}).
+
+\begin{theorem}[Parametric telescoping identities, quadratic factor pairing, and labeled-rooted-tree numerator polynomials]
+
+\textup{(1)} Over any commutative ring $R$ and for any fixed $b, c \in R$, all three identities in $(1.4)$--$(1.5)$ hold in $R[[x]]$.\textup{
+2. }Over any commutative ring $R$ and for any $u, v \in R$, setting $s = u + v$ and $q = u v$, the reflected quadratic factors pair as
+
+\begin{equation}\tag{1.21}
+(1 + u x + v x^2)(1 + v x + u x^2) = 1 + s x + (s + q) x^2 + q s x^3 + q x^4.
+\end{equation}
+
+\textup{(3)} In $\mathbb{Z}[[x]]$, $S_n(x) = x^n P_n(x) \prod_{k=1}^{n} (1 + k x + (n - k + 1) x^2)^{-1}$ for every $n \ge 0$, where $P_n(x) = \prod_{k=1}^{n} (k + (n - k + 1) x) \in \mathbb{Z}[x]$ satisfies $P_n(1) = (n + 1)^n$ (OEIS A000169), $P_n(0) = n!$, $[x^n] P_n(x) = n!$, palindromicity $[x^j] P_n(x) = [x^{n-j}] P_n(x)$ for all $0 \le j \le n$, and strict coefficient positivity $[x^j] P_n(x) > 0$ for all $0 \le j \le n$.
+
+\end{theorem}
+
+\subsection{Organization of the paper}
+
+Section 2 proves Theorem 1.1 by periodic product splitting modulo $m$ and $x$-adic geometric summation in $(\mathbb{Z} / m\mathbb{Z})[[x]]$. Section 3 proves Theorem 1.2, combining homogeneous Fermat polynomial factorization for $V_p(x)$ with a detailed coefficient analysis of $U_p(x)$ at degrees $2p - 2$ and $2p - 3$ via Wilson's congruence and quadratic power sums in $\mathbb{F}_p$. Section 4 proves Theorem 1.3, establishing first the $p$-adic nilpotence lift $(1.12)$, then the $p$-shift invariance $(1.13)$ via Newton's elementary symmetric identities and Legendre's valuation formula, and finally the explicit prime-power and all-modulus periodicity theorems. Section 5 proves Theorem 1.6 on Hanna's identities $(1.4)$--$(1.5)$, reflected pairing $(1.21)$, and the tree polynomials $P_n(x)$. Section 6 proves Theorems 1.4 and 1.5, presents complete summary tables of the $2$-adic and odd-modulus invariants and an empirical remark for higher powers of $2$, and describes the Lean 4 formalization together with the complete line-anchored verification ledger in Table 5.
+
+\section{Residue-class geometric decomposition and all-modulus rationality}
+
+Let $m \ge 1$ be an integer and let $\pi_m : \mathbb{Z}[[x]] \to (\mathbb{Z} / m\mathbb{Z})[[x]]$ denote the ring homomorphism induced by $\mathbb{Z} \to \mathbb{Z} / m\mathbb{Z}$. For any commutative ring $R$ and any $f \in R[[x]]$ with $[x^0] f = 1$, $f$ is a unit in $R[[x]]$, so $\pi_m$ preserves formal inverses of constant-term-$1$ series: $\pi_m(f^{-1}) = \pi_m(f)^{-1}$. Likewise, if $g \in R[[x]]$ satisfies $x^d \mid g$ for some $d \ge 1$, then $1 - g$ has constant term $1$, the series $\sum_{q \ge 0} g^q \in R[[x]]$ defined coefficientwise by $[x^n] \sum_{q \ge 0} g^q = [x^n] \sum_{q=0}^{n} g^q$ is well defined (since $x^{q d} \mid g^q$ and $q d > n$ for $q \ge n + 1$), and telescoping gives
+
+\begin{equation}\tag{2.1}
+(1 - g) \sum_{q \ge 0} g^q = 1 \qquad \text{in } R[[x]].
+\end{equation}
+
+For each $n \ge 0$ and $1 \le k \le n$, write the image of $F_{n,k}(x)$ under $\pi_m$ as
+
+\begin{equation}\tag{2.2}
+\overline{F}_{m,a,k}(x) = \bigl(\bar{k} + (\overline{a + 1} - \bar{k}) x\bigr) \bigl(1 + \bar{k} x + (\overline{a + 1} - \bar{k}) x^2\bigr)^{-1} \in (\mathbb{Z} / m\mathbb{Z})[[x]],
+\end{equation}
+
+where $a = n \bmod m \in \{0, 1, \ldots, m - 1\}$ and bars denote classes in $\mathbb{Z} / m\mathbb{Z}$. The key structural feature of $(1.1)$ is that $\overline{F}_{m,a,k}(x)$ depends on $n$ \emph{only} through $a = n \bmod m$ (since $\overline{n - k + 1} = \overline{a + 1} - \bar{k}$ in $\mathbb{Z} / m\mathbb{Z}$) and is $m$-periodic in $k$: $\overline{F}_{m,a,k+m}(x) = \overline{F}_{m,a,k}(x)$.
+
+\begin{proof}[Proof of Theorem 1.1]
+
+Fix $m \ge 1$. For each $a \in \{0, 1, \ldots, m - 1\}$ and each quotient $q \ge 0$, partition the interval $\{1, \ldots, a + q m\}$ into the initial segment $\{1, \ldots, a\}$ together with the $q$ consecutive blocks $\{a + r m + 1, \ldots, a + (r + 1) m\}$ for $0 \le r < q$. On each length-$m$ block, the shift $k \mapsto k + m$ implies
+
+\[
+\prod_{k = a + r m + 1}^{a + (r + 1) m} \overline{F}_{m,a,k}(x) = \prod_{k=1}^{m} \overline{F}_{m,a,k}(x),
+\]
+
+because $k \bmod m$ runs bijectively through $\mathbb{Z} / m\mathbb{Z}$ on any $m$ consecutive integers. Consequently, setting
+
+\begin{equation}\tag{2.3}
+H_{m,a}(x) = x^a \prod_{k=1}^{a} \overline{F}_{m,a,k}(x), \qquad R_{m,a}(x) = x^m \prod_{k=1}^{m} \overline{F}_{m,a,k}(x) \in x^m (\mathbb{Z} / m\mathbb{Z})[[x]],
+\end{equation}
+
+we obtain the exact multiplicative factorization
+
+\begin{equation}\tag{2.4}
+\pi_m\bigl(S_{a + q m}(x)\bigr) = H_{m,a}(x) \, R_{m,a}(x)^q \qquad (0 \le a < m, \; q \ge 0).
+\end{equation}
+
+Decomposing every index $j \ge 0$ uniquely as $j = a + q m$ with $0 \le a < m$ and $q = \lfloor j / m \rfloor$ swaps the truncated sum defining $[x^n] A_m(x)$ into a sum over the $m$ residue classes $B_{m,a}(x) = \sum_{q \ge 0} \pi_m(S_{a + q m}(x))$:
+
+\begin{equation}\tag{2.5}
+A_m(x) = \sum_{a=0}^{m-1} B_{m,a}(x), \qquad (1 - R_{m,a}(x)) B_{m,a}(x) = H_{m,a}(x),
+\end{equation}
+
+using $(2.1)$ with $g = R_{m,a}(x)$ (as $x^m \mid R_{m,a}(x)$ and $m \ge 1$). Now introduce the full-period numerator and denominator polynomials
+
+\begin{equation}\tag{2.6}
+N_{m,a}(x) = \prod_{k=1}^{m} \bigl(\bar{k} + (\overline{a + 1} - \bar{k}) x\bigr), \qquad D_{m,a}(x) = \prod_{k=1}^{m} \bigl(1 + \bar{k} x + (\overline{a + 1} - \bar{k}) x^2\bigr) \in (\mathbb{Z} / m\mathbb{Z})[x].
+\end{equation}
+
+In $(1.6)$--$(1.7)$, we have $V_{m,a}(x) = D_{m,a}(x) - x^m N_{m,a}(x) = D_{m,a}(x) (1 - R_{m,a}(x))$ and, for $0 \le a \le m$, $D_{m,a}(x) H_{m,a}(x) = U_{m,a}(x)$ after canceling $\prod_{k=1}^{a} (1 + \bar{k} x + (\overline{a + 1} - \bar{k}) x^2)$ against its inverse and retaining the tail $\prod_{k=a+1}^{m} (1 + \bar{k} x + (\overline{a + 1} - \bar{k}) x^2)$. Multiplying the second identity of $(2.5)$ by $D_{m,a}(x)$ therefore gives
+
+\begin{equation}\tag{2.7}
+V_{m,a}(x) B_{m,a}(x) = U_{m,a}(x) \qquad (0 \le a < m).
+\end{equation}
+
+Evaluating $(1.7)$ at $x = 0$ yields $V_{m,a}(0) = D_{m,a}(0) - 0 = 1^m = 1$ since $m \ge 1$, so $V_{m,a}(x)$ is invertible in $(\mathbb{Z} / m\mathbb{Z})[[x]]$, $B_{m,a}(x) = U_{m,a}(x) V_{m,a}(x)^{-1}$, and summing over $0 \le a < m$ establishes $(1.8)$. Multiplying $(1.8)$ by $Q(x) = \prod_{a=0}^{m-1} V_{m,a}(x)$ yields $Q(x) A_m(x) = P(x)$ with $P(x) = \sum_{a=0}^{m-1} U_{m,a}(x) \prod_{b \ne a} V_{m,b}(x) \in (\mathbb{Z} / m\mathbb{Z})[x]$ and $Q(0) = \prod_{a=0}^{m-1} 1 = 1$, proving part (2).
+
+\end{proof}
+
+\section{Universal prime collapse, exact numerator degree, and pure periodicity}
+
+We now specialize Theorem 1.1 to a prime modulus $m = p$ and work over the finite field $\mathbb{F}_p = \mathbb{Z} / p\mathbb{Z}$.
+
+\subsection{Homogeneous Fermat collapse of \texorpdfstring{$V_{p,a}(x)$}{V\_{p,a}(x)}}
+
+Over $\mathbb{F}_p$, Fermat's little theorem implies the univariate factorization $\prod_{c \in \mathbb{F}_p} (T - c) = T^p - T$ in $\mathbb{F}_p[T]$ (see \cite{ref9,ref11}). Homogenizing in the bivariate polynomial ring $(\mathbb{F}_p[Y])[T]$ gives $\prod_{c \in \mathbb{F}_p} (T + c Y) = T^p - T Y^{p-1}$ (checked degree-by-degree by comparing coefficients after matching the $p$ roots $-c Y$ over $\mathbb{F}_p[Y]$), and specializing via the evaluation homomorphism $(T, Y) \mapsto (u, v)$ yields, for every commutative $\mathbb{F}_p$-algebra $\mathcal{A}$ and every pair $u, v \in \mathcal{A}$,
+
+\begin{equation}\tag{3.1}
+\prod_{c \in \mathbb{F}_p} (u + c v) = u^p - u v^{p-1}.
+\end{equation}
+
+\begin{lemma}[Prime block denominator collapse; \leandecl{block\allowbreak{}Den\allowbreak{}Poly\_\allowbreak{}prime}]
+
+For every prime $p$ and every integer $a \ge 0$, writing $s = \overline{a + 1} \in \mathbb{F}_p$, one has in $\mathbb{F}_p[x]$:
+
+\begin{equation}\tag{3.2}
+D_{p,a}(x) = 1 + s^p x^{2p} - (1 + s x^2) x^{p-1}(1 - x)^{p-1}, \qquad N_{p,a}(x) = s^p x^p - s x (1 - x)^{p-1},
+\end{equation}
+
+and $V_{p,a}(x) = D_{p,a}(x) - x^p N_{p,a}(x) = 1 - \sum_{j=p-1}^{2p-2} x^j = V_p(x)$, independent of $a$.
+
+\end{lemma}
+
+\begin{proof}
+
+Write $1 + c x + (s - c) x^2 = (1 + s x^2) + c (x - x^2)$ and $c + (s - c) x = s x + c (1 - x)$. As $k$ runs over $\{1, \ldots, p\}$, $c = \bar{k}$ runs bijectively over $\mathbb{F}_p$. Applying $(3.1)$ with $\mathcal{A} = \mathbb{F}_p[x]$ first to $(u, v) = (1 + s x^2, x(1 - x))$ and using the Frobenius identity $(1 + s x^2)^p = 1 + s^p x^{2p}$ gives
+
+\[
+D_{p,a}(x) = 1 + s^p x^{2p} - (1 + s x^2) x^{p-1} (1 - x)^{p-1}.
+\]
+
+Applying $(3.1)$ next to $(u, v) = (s x, 1 - x)$ gives
+
+\[
+N_{p,a}(x) = s^p x^p - s x (1 - x)^{p-1}.
+\]
+
+In $V_{p,a}(x) = D_{p,a}(x) - x^p N_{p,a}(x)$, \emph{both} $s$-dependent terms cancel simultaneously: $s^p x^{2p}$ cancels $x^p (s^p x^p)$, and $-s x^2 \cdot x^{p-1}(1 - x)^{p-1} = -s x^{p+1}(1 - x)^{p-1}$ cancels $-x^p (-s x (1 - x)^{p-1}) = +s x^{p+1}(1 - x)^{p-1}$. Hence
+
+\begin{equation}\tag{3.3}
+V_{p,a}(x) = 1 - x^{p-1}(1 - x)^{p-1}.
+\end{equation}
+
+Finally, in $\mathbb{F}_p[x]$ one has $(1 - x)^{p-1} = \sum_{i=0}^{p-1} (-1)^i \binom{p-1}{i} x^i = \sum_{i=0}^{p-1} x^i$ because $\binom{p-1}{i} \equiv (-1)^i \pmod p$ (equivalently, $(1 - x)(1 - x)^{p-1} = (1 - x)^p = 1 - x^p = (1 - x) \sum_{i=0}^{p-1} x^i$, canceling the non-zero-divisor $1 - x$). Multiplying by $x^{p-1}$ shifts the summation range to $p - 1 \le j \le 2p - 2$ and yields $V_{p,a}(x) = V_p(x)$.
+
+\end{proof}
+
+\subsection{Exact degree and leading coefficient of \texorpdfstring{$U_p(x)$}{U\_p(x)} for odd primes}
+
+Combining Theorem 1.1(1) with Lemma 3.1 immediately gives $V_p(x) A_p(x) = U_p(x)$ in $\mathbb{F}_p[[x]]$, where
+
+\begin{equation}\tag{3.4}
+\begin{aligned}
+U_p(x) &= \sum_{a=0}^{p-1} U_{p,a}(x), \\ U_{p,a}(x) &= x^a \left(\prod_{k=1}^{a} \bigl(\bar{k} + (\overline{a + 1} - \bar{k}) x\bigr)\right) \left(\prod_{k=a+1}^{p} \bigl(1 + \bar{k} x + (\overline{a + 1} - \bar{k}) x^2\bigr)\right).
+\end{aligned}
+\end{equation}
+
+Inspecting the degree of each individual summand $U_{p,a}(x)$ is instructive: the monomial $x^a$ has degree $a$, the first product has $a$ factors each of degree at most $1$, and the second product has $p - a$ factors each of degree at most $2$, giving the naive degree bound
+
+\begin{equation}\tag{3.5}
+\deg U_{p,a} \le a + a + 2(p - a) = 2p \qquad (0 \le a \le p - 1).
+\end{equation}
+
+In fact three successive drops occur for every odd prime $p$:
+
+1. \emph{Individual drop from $2p$ to $2p - 1$ and cancellation at degree $2p - 1$.} For $a = p - 1$, one has $\overline{a + 1} = \bar{p} = 0$ in $\mathbb{F}_p$, so for $k = p$ the sole quadratic factor is $1 + 0 \cdot x + 0 \cdot x^2 = 1$ (losing degree $2$), while each linear factor for $1 \le k \le p - 1$ is $\bar{k}(1 - x)$ (degree $1$), giving $\deg U_{p, p-1} = (p - 1) + (p - 1) = 2p - 2$ and $[x^{2p-1}] U_{p,p-1}(x) = 0$. For $0 \le a \le p - 2$, the index $k_0 = a + 1$ lies in $\{a + 1, \ldots, p - 1\}$ and has vanishing quadratic coefficient $\overline{a + 1} - \bar{k}_0 = 0$, leaving the linear factor $1 + \overline{a + 1} \, x$ (losing degree $1$), so $\deg U_{p,a} \le 2a + 1 + 2(p - a - 1) = 2p - 1$. In particular $[x^n] U_{p,a}(x) = 0$ for all $n \ge 2p$ and all $0 \le a \le p - 1$. Selecting the top-degree term of every factor for $0 \le a \le p - 2$ combines the single factor $\overline{a + 1}$ from $k_0 = a + 1$ with the $p - 1$ factors $\overline{a + 1} - \bar{k}$ for $k \in \{1, \ldots, p\} \setminus \{a + 1\}$, which run bijectively over $\mathbb{F}_p^{\times}$ and multiply to $-1$ by Wilson's theorem \cite{ref9}:
+
+\begin{equation}\tag{3.6}
+[x^{2p-1}] U_{p,a}(x) = \overline{a + 1} \prod_{c \in \mathbb{F}_p^{\times}} c = -\overline{a + 1} \qquad (0 \le a \le p - 2), \qquad [x^{2p-1}] U_{p,p-1}(x) = 0.
+\end{equation}
+
+Summing $(3.6)$ over $0 \le a \le p - 2$ lets $s = \overline{a + 1}$ run over $\mathbb{F}_p^{\times}$, so for every odd prime $p$,
+
+\begin{equation}\tag{3.7}
+[x^{2p-1}] U_p(x) = -\sum_{s \in \mathbb{F}_p^{\times}} s = 0.
+\end{equation}
+
+2. \emph{Cancellation at degree $2p - 2$.} Fix an odd prime $p$. For $a = p - 1$, we have $U_{p,p-1}(x) = x^{p-1} (1 - x)^{p-1} \prod_{k=1}^{p-1} \bar{k} = -x^{p-1}(1 - x)^{p-1}$ by Wilson's theorem, so
+
+\begin{equation}\tag{3.8}
+[x^{2p-2}] U_{p,p-1}(x) = -(-1)^{p-1} = -1.
+\end{equation}
+
+\begin{itemize}
+
+\item at $k = a + 1$ (the linear factor $1 + s x$), replacing $s x$ by $1$ contributes $\prod_{c \in \mathbb{F}_p^{\times}} c = -1$;
+
+\item at $1 \le k \le a$ (the linear factor $\bar{k} + (s - \bar{k}) x$), replacing $(s - \bar{k}) x$ by $\bar{k}$ multiplies the top product $-s$ by $\bar{k} (s - \bar{k})^{-1}$;
+
+\item at $a + 2 \le k \le p$ (the quadratic factor $1 + \bar{k} x + (s - \bar{k}) x^2$), replacing $(s - \bar{k}) x^2$ by $\bar{k} x$ likewise multiplies $-s$ by $\bar{k} (s - \bar{k})^{-1}$ (which is $0$ at $k = p$).
+
+\end{itemize}
+
+Every index $k \in \{1, \ldots, p\} \setminus \{a + 1\}$ has the \emph{same} single-drop ratio $\bar{k} (s - \bar{k})^{-1}$, so setting $c = s - \bar{k} \in \mathbb{F}_p^{\times}$ gives $\bar{k} c^{-1} = s c^{-1} - 1$ and hence
+
+\begin{equation}\tag{3.9}
+[x^{2p-2}] U_{p,a}(x) = -1 - s \sum_{c \in \mathbb{F}_p^{\times}} (s c^{-1} - 1) = -1 - s^2 \sum_{c \in \mathbb{F}_p^{\times}} c^{-1} + s (p - 1) = -1 - s \qquad (0 \le a \le p - 2),
+\end{equation}
+
+since $\sum_{c \in \mathbb{F}_p^{\times}} c^{-1} = \sum_{c \in \mathbb{F}_p^{\times}} c = 0$ and $p - 1 = -1$ in $\mathbb{F}_p$. Summing $(3.8)$ and $(3.9)$ over all $0 \le a \le p - 1$ yields the exact cancellation
+
+\begin{equation}\tag{3.10}
+[x^{2p-2}] U_p(x) = -1 + \sum_{a=0}^{p-2} (-1 - \overline{a + 1}) = -p - \sum_{s \in \mathbb{F}_p^{\times}} s = 0 \qquad \text{in } \mathbb{F}_p.
+\end{equation}
+
+3. \emph{Nonvanishing leading coefficient at degree $2p - 3$.} Fix an odd prime $p$. For $a = p - 1$, $U_{p,p-1}(x) = -x^{p-1}(1 - x)^{p-1} = -\sum_{j=p-1}^{2p-2} x^j$, giving
+
+\begin{equation}\tag{3.11}
+[x^{2p-3}] U_{p,p-1}(x) = -1.
+\end{equation}
+
+\begin{itemize}
+
+\item \emph{(i)} drop degree by $1$ at $k = a + 1$ (replacing $s x$ by $1$) and by $1$ at one index $k \ne a + 1$ (ratio $\bar{k} (s - \bar{k})^{-1}$), contributing $(-1) \sum_{c \in \mathbb{F}_p^{\times}} (s c^{-1} - 1) = -(-(p - 1)) = -1$;
+
+\item \emph{(ii)} keep $s x$ at $k = a + 1$ and drop degree by $1$ at two distinct indices $k_1 < k_2$ in $\{1, \ldots, p\} \setminus \{a + 1\}$, contributing $-s \, e_2(\{r_c : c \in \mathbb{F}_p^{\times}\})$ where $r_c = s c^{-1} - 1$;
+
+\item \emph{(iii)} keep $s x$ at $k = a + 1$ and drop degree by $2$ at a single quadratic factor $k \in \{a + 2, \ldots, p\}$ (replacing $(s - \bar{k}) x^2$ by $1$, ratio $(s - \bar{k})^{-1}$), contributing $-s \sum_{k=a+2}^{p} (s - \bar{k})^{-1}$.
+
+\end{itemize}
+
+To evaluate contribution \emph{(ii)} uniformly for every odd prime $p$ (including $p = 3$), note that $\prod_{c \in \mathbb{F}_p^{\times}} (T + r_c) = \prod_{c \in \mathbb{F}_p^{\times}} ((T - 1) + s c^{-1}) = (T - 1)^{p-1} - s^{p-1} = (T - 1)^{p-1} - 1$ for $s \in \mathbb{F}_p^{\times}$, whose coefficient $e_2 = [T^{p-3}]((T - 1)^{p-1} - 1)$ equals $\binom{p-1}{2} = \frac{(p-1)(p-2)}{2} = 1$ in $\mathbb{F}_p$ for every prime $p \ge 5$ and equals $1 - 1 = 0$ for $p = 3$ (where $p - 3 = 0$ and $(T - 1)^2 - 1 = T^2 - 2T$). Equivalently, by the odd-characteristic Newton identity $2 e_2 = (\sum_c r_c)^2 - \sum_c r_c^2$, one has $\sum_c r_c = 1$ and $\sum_c r_c^2 = s^2 \sum_{u \in \mathbb{F}_p^{\times}} u^2 - 1$, giving $e_2 = 1$ for $p \ge 5$ (where $\sum_{u \in \mathbb{F}_p^{\times}} u^2 = 0$) and $e_2 = 0$ for $p = 3$ (where $\sum_{u \in \mathbb{F}_3^{\times}} u^2 = 2$ and $s^2 = 1$). In every case $e_2 \in \{0, 1\}$ is independent of $s$, so $\sum_{s \in \mathbb{F}_p^{\times}} (-s \, e_2) = -e_2 \sum_{s \in \mathbb{F}_p^{\times}} s = 0$.
+
+For contribution \emph{(iii)}, reindex $k \in \{a + 2, \ldots, p\}$ by writing $d = k - (a + 1) \in \{1, \ldots, p - 1 - a\}$, so $s - \bar{k} = -\bar{d}$ and $-s (s - \bar{k})^{-1} = (\overline{a + 1}) \bar{d}^{-1}$. Interchanging the double sum over $0 \le a \le p - 2$ and $1 \le d \le p - 1 - a$ yields
+
+\begin{equation}\tag{3.12}
+\begin{aligned}
+\sum_{a=0}^{p-2} \sum_{d=1}^{p-1-a} (\overline{a + 1}) \bar{d}^{-1} &= \sum_{d=1}^{p-1} \bar{d}^{-1} \sum_{a=0}^{p-1-d} \overline{a + 1} = \sum_{d=1}^{p-1} \bar{d}^{-1} \cdot \frac{(p - d)(p - d + 1)}{2} \\
+&= \frac{1}{2} \sum_{d=1}^{p-1} \bar{d}^{-1} (-\bar{d})(-\bar{d} + 1)
+\end{aligned}
+\end{equation}
+
+\[
+= \frac{1}{2} \sum_{d=1}^{p-1} (\bar{d} - 1) = \frac{1}{2} \left(0 - (p - 1)\right) = \frac{1}{2} = \frac{p + 1}{2} \qquad \text{in } \mathbb{F}_p.
+\]
+
+Adding $(3.11)$ together with contribution \emph{(i)} summed over $0 \le a \le p - 2$ gives $-1 + (p - 1)(-1) = -p = 0$ in $\mathbb{F}_p$; contribution \emph{(ii)} sums to $0$; and contribution \emph{(iii)} sums by $(3.12)$ to $\frac{p + 1}{2} = 2^{-1} \ne 0$ in $\mathbb{F}_p$. Therefore
+
+\begin{equation}\tag{3.13}
+[x^{2p-3}] U_p(x) = \frac{p + 1}{2} \ne 0 \qquad \text{in } \mathbb{F}_p,
+\end{equation}
+
+which agrees with every odd prime: $[x^3] U_3(x) = 2 = (3 + 1) / 2$ in $\mathbb{F}_3$, $[x^7] U_5(x) = 3 = (5 + 1) / 2$ in $\mathbb{F}_5$, and $[x^{11}] U_7(x) = 4 = (7 + 1) / 2$ in $\mathbb{F}_7$.
+
+\begin{proof}[Proof of Theorem 1.2]
+
+Part (1) follows from Theorem 1.1(1) and Lemma 3.1. For part (2), let $p \ge 3$ be prime; by $(3.7)$, $(3.10)$, and $[x^n] U_{p,a}(x) = 0$ for all $n \ge 2p$, we have $[x^n] U_p(x) = 0$ for all $n \ge 2p - 2$, while $(3.13)$ gives $[x^{2p-3}] U_p(x) = (p + 1) / 2 \ne 0$, whence $\deg U_p = 2p - 3$ and the leading coefficient of $U_p$ is $(p + 1) / 2$. For part (3), extracting $[x^n]$ from $V_p(x) A_p(x) = U_p(x)$ yields
+
+\begin{equation}\tag{3.14}
+\overline{a(n)} - \sum_{j=p-1}^{2p-2} \mathbf{1}_{j \le n} \, \overline{a(n - j)} = [x^n] U_p(x) \qquad (n \ge 0).
+\end{equation}
+
+When $p \ge 3$ and $n \ge 2p - 2$, the right-hand side vanishes by part (2), giving $(1.10)$, while at $n = 2p - 3$ (since $p - 1 \le 2p - 3$ for $p \ge 3$) the right-hand side equals $(p + 1) / 2 \ne 0$, giving $(1.11)$. (In Theorem 1.2(3) the hypothesis $n \ge 2p - 2$ holds for odd primes $p \ge 3$, whereas at $p = 2$ one has $\deg U_2 = 3 > 2p - 2 = 2$, so $(1.10)$ holds for all $n \ge 4$---trivially, since $a(n) \equiv 0 \pmod 2$ for all $n \ge 2$ by Theorem 1.4(1)---and fails at $n = 3$, where $a(3) = 4 \equiv 0 \not\equiv 1 \equiv a(2) + a(1) \pmod 2$.)
+
+Finally, for part (4), let $p \ge 3$ be prime and set $d = 2p - 2 \ge 4$. Because $(a(n) \bmod p)$ satisfies the homogeneous linear recurrence $(1.10)$ for all $n \ge d$, the state vectors $w_n = (\overline{a(n)}, \overline{a(n + 1)}, \ldots, \overline{a(n + d - 1)}) \in \mathbb{F}_p^d$ range over a finite set of cardinality $p^d$, so by the pigeonhole principle there exist $0 \le n_1 < n_2$ with $w_{n_1} = w_{n_2}$. Set $T = n_2 - n_1 \ge 1$; forward induction via $(1.10)$ gives $\overline{a(n + T)} = \overline{a(n)}$ for all $n \ge n_1$. Moreover, because the last coefficient $[x^{2p-2}] V_p(x) = -1$ is nonzero in $\mathbb{F}_p$, $(1.10)$ is \emph{reversible} down to $n = 0$: if $n_1 \ge 1$, applying $(1.10)$ at $(n_1 - 1) + d \ge d$ and $(n_1 - 1) + T + d \ge d$ expresses both $\overline{a(n_1 - 1)}$ and $\overline{a(n_1 - 1 + T)}$ as the same linear combination $\overline{a(n_1 - 1 + d)} - \sum_{j=p-1}^{d-1} \overline{a(n_1 - 1 + d - j)}$, yielding $\overline{a(n_1 - 1 + T)} = \overline{a(n_1 - 1)}$. Descending $n_1$ steps gives $\overline{a(n + T)} = \overline{a(n)}$ for every $n \ge 0$.
+
+\end{proof}
+
+\section{Prime-power lifting, block-denominator periodicity, and all-modulus periodicity}
+
+\subsection{Prime-power rationality with denominator \texorpdfstring{$\widetilde{V}_{p, p^r}(x)^{r p^{r-1}}$}{Vtilde\_{p,p\textasciicircum r}(x)\textasciicircum {r p\textasciicircum {r-1}}}}
+
+Fix a prime $p$ and an integer $r \ge 1$, and let $\rho : (\mathbb{Z} / p^r \mathbb{Z})[x] \to \mathbb{F}_p[x]$ be reduction modulo $p$.
+
+\begin{lemma}[Prime-power block reduction and nilpotent lifting; \leandecl{ogf\allowbreak{}Mod\_\allowbreak{}prime\_\allowbreak{}pow\_\allowbreak{}rational}]
+
+For every integer $a \ge 0$,
+
+\begin{equation}\tag{4.1}
+\rho\bigl(V_{p^r, a}(x)\bigr) = V_p(x)^{p^{r-1}} \qquad \text{in } \mathbb{F}_p[x],
+\end{equation}
+
+and in $(\mathbb{Z} / p^r \mathbb{Z})[[x]]$ the polynomial $\widetilde{V}_{p, p^r}(x)^{r p^{r-1}}$ multiplies every block $B_{p^r, a}(x)$ ($0 \le a < p^r$), and hence $A_{p^r}(x)$, into $(\mathbb{Z} / p^r \mathbb{Z})[x]$.
+
+\end{lemma}
+
+\begin{proof}
+
+Partitioning $\{1, \ldots, p^r\}$ into $p^{r-1}$ consecutive intervals of length $p$ gives $\rho(D_{p^r, a}(x)) = D_{p, a}(x)^{p^{r-1}}$ and $\rho(N_{p^r, a}(x)) = N_{p, a}(x)^{p^{r-1}}$. Since $x^{p^r} = (x^p)^{p^{r-1}}$ and $(f - g)^{p^k} = f^{p^k} - g^{p^k}$ in $\mathbb{F}_p[x]$ for every $k \ge 0$, we obtain
+
+\[
+\rho\bigl(V_{p^r, a}(x)\bigr) = D_{p, a}(x)^{p^{r-1}} - (x^p N_{p, a}(x))^{p^{r-1}} = \bigl(D_{p, a}(x) - x^p N_{p, a}(x)\bigr)^{p^{r-1}} = V_p(x)^{p^{r-1}}
+\]
+
+by Lemma 3.1. Set $W = \widetilde{V}_{p, p^r}(x)^{p^{r-1}} \in (\mathbb{Z} / p^r \mathbb{Z})[x]$. Then $\rho(W - V_{p^r, a}) = V_p^{p^{r-1}} - V_p^{p^{r-1}} = 0$, so every coefficient of $\Delta_a = W - V_{p^r, a}$ lies in the ideal $p (\mathbb{Z} / p^r \mathbb{Z})$, meaning $\Delta_a = p E_a$ for some $E_a \in (\mathbb{Z} / p^r \mathbb{Z})[x]$. Consequently $\Delta_a^r = p^r E_a^r = 0$ in $(\mathbb{Z} / p^r \mathbb{Z})[x]$. Writing $W^r = W^r - \Delta_a^r = (W - \Delta_a) \sum_{i=0}^{r-1} W^{r-1-i} \Delta_a^i = V_{p^r, a} F_a$ with $F_a \in (\mathbb{Z} / p^r \mathbb{Z})[x]$, we conclude from $(2.7)$ that
+
+\[
+\widetilde{V}_{p, p^r}(x)^{r p^{r-1}} B_{p^r, a}(x) = W^r B_{p^r, a}(x) = F_a(x) V_{p^r, a}(x) B_{p^r, a}(x) = F_a(x) U_{p^r, a}(x) \in (\mathbb{Z} / p^r \mathbb{Z})[x].
+\]
+
+Summing over $0 \le a < p^r$ gives $(1.12)$.
+
+\end{proof}
+
+\subsection{The \texorpdfstring{$p$}{p}-shift invariance \texorpdfstring{$V_{p^r, a+p}(x) = V_{p^r, a}(x)$}{V\_{p\textasciicircum r,a+p}(x) = V\_{p\textasciicircum r,a}(x)}}
+
+Theorem 1.3(2) is the key non-obvious arithmetic identity enabling exact prime-power computations for large $p^r$ (reducing $32$ denominators modulo $32$ to $2$, and $9$ denominators modulo $9$ to $3$). When $r = 1$, $(1.13)$ is immediate from Lemma 3.1, so assume $r \ge 2$ and put $M = p^{r-1}$. Reindexing $\{1, \ldots, p^r\}$ by $k \equiv b + p j \pmod{p^r}$ with $0 \le b < p$ and $0 \le j < M$ splits each of $D_{p^r, a}(x)$ and $N_{p^r, a}(x)$ into $p$ subproducts indexed by $b \in \{0, 1, \ldots, p - 1\}$. Setting $s = \overline{a + 1} \in \mathbb{Z} / p^r \mathbb{Z}$, compare the $b$-th subproduct at $a + p$ (parameter $s + p$) with that at $a$ (parameter $s$):
+
+\begin{itemize}
+
+\item In $N_{p^r, a}(x)$, the $(b, j)$ factor is $(b + p j) + (s - b - p j) x = u_b + p j (1 - x)$ with $u_b = b + (s - b) x$, while at $a + p$ it is $u_b + p (j (1 - x) + x)$. Working in $(\mathbb{Z} / p^r \mathbb{Z})[[x]]$, where $1 - x$ is a unit with inverse $(1 - x)^{-1} = \sum_{i \ge 0} x^i$, set $q_1 = x (1 - x)^{-1}$ and $v_1 = 1 - x$; then the $a + p$ subproduct is $\prod_{j=0}^{M-1} (u_b + p (j + q_1) v_1)$ while the $a$ subproduct is $\prod_{j=0}^{M-1} (u_b + p j v_1)$.
+
+\item In $D_{p^r, a}(x)$, the $(b, j)$ factor is $1 + (b + p j) x + (s - b - p j) x^2 = \tilde{u}_b + p j v_2$ with $\tilde{u}_b = 1 + b x + (s - b) x^2$ and $v_2 = x (1 - x)$, while at $a + p$ it is $\tilde{u}_b + p j v_2 + p x^2 = \tilde{u}_b + p (j + q_1) v_2$ since $q_1 v_2 = x^2$.
+
+\end{itemize}
+
+Both $D_{p^r, a+p} = D_{p^r, a}$ and $N_{p^r, a+p} = N_{p^r, a}$ therefore follow simultaneously (factor by factor for every $0 \le b < p$) from a single universal symmetric-function congruence.
+
+\begin{lemma}[Universal $p$-shifted subproduct invariance]
+
+Let $p$ be a prime and $r \ge 2$, and set $M = p^{r-1}$. In every commutative ring $\mathcal{S}$ satisfying $p^r \cdot 1_{\mathcal{S}} = 0$, and for all $u, v, q \in \mathcal{S}$,
+
+\begin{equation}\tag{4.2}
+\prod_{j=0}^{M-1} \bigl(u + p (j + q) v\bigr) = \prod_{j=0}^{M-1} (u + p j v).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+
+Set $G(T) = \prod_{j=0}^{M-1} (T + p j) \in \mathbb{Z}[T]$ and write $G(T) = \sum_{k=0}^{M} e_k T^{M-k}$, where $e_0 = 1$ and $e_k = [T^{M-k}] G(T)$ is the $k$-th elementary symmetric sum of $\{0, p, 2p, \ldots, (M - 1) p\}$. Expanding the Taylor shift $G(T + p q) = \sum_{k=0}^{M} e_k (T + p q)^{M-k}$ binomially over any commutative ring and homogenizing via $(T, 1) \mapsto (u, v)$ reduces $(4.2)$ to proving that for every $0 \le k \le M$ and every $t \ge 1$ (with $k + t \le M$),
+
+\begin{equation}\tag{4.3}
+p^r \mid e_k \binom{M - k}{t} p^t \qquad \text{in } \mathbb{Z}.
+\end{equation}
+
+We split $(4.3)$ into two elementary $p$-adic divisibility estimates.
+
+\emph{Step 1 (Power-sum congruence and Newton induction for $e_k$).} For every $r \ge 2$ and $i \ge 1$, induction on $r$ shows that $p^{r-2} \mid \sum_{j=0}^{p^{r-1}-1} j^i$: the base case $r = 2$ is trivial ($p^0 = 1$), and writing $j = b + p^m u$ ($0 \le b < p^m$, $0 \le u < p$, $m = r - 2 \ge 1$) yields $(b + p^m u)^i \equiv b^i \pmod{p^m}$, so $\sum_{j=0}^{p^{m+1}-1} j^i \equiv p \sum_{b=0}^{p^m - 1} b^i \equiv 0 \pmod{p^m}$. Multiplying by $p^i$ gives $p^{r - 2 + i} \mid s_i = \sum_{j=0}^{M-1} (p j)^i$ for every $i \ge 1$. Now recall Newton's identity (derived over any commutative ring by comparing coefficients in $G'(T) = \sum_{j=0}^{M-1} G(T) / (T + p j)$):
+
+\begin{equation}\tag{4.4}
+k \, e_k = \sum_{i=1}^{k} (-1)^{i-1} s_i \, e_{k-i} \qquad (1 \le k \le M).
+\end{equation}
+
+We prove by strong induction on $k \ge 1$ that $p^{r-1} \mid e_k$ for all $1 \le k \le M$. Let $w = v_p(k)$; since $p^w \le k \le p^{r-1}$ and $p \ge 2$, every term $1 \le i \le k$ in $(4.4)$ obeys: (a) for $i = k$, $r - 2 + k \ge r - 1 + w$ (because $k \ge p^w \ge w + 1$ for all $w \ge 0$ and $p \ge 2$), so $p^{r-1+w} \mid s_k e_0$; and (b) for $1 \le i < k$, the induction hypothesis gives $p^{r-1} \mid e_{k-i}$, while $s_i$ contributes $r - 2 + i$, and $(r - 2 + i) + (r - 1) = 2r - 3 + i \ge r - 1 + w$ because $w \le r - 1$ implies $r - 2 + i \ge r - 1 \ge w$ whenever $i \ge 1$ (if $w = r - 1$, then $k = p^{r-1}$ and $r - 2 + i \ge r - 1 = w$ still holds since $i \ge 1$). Hence $p^{r-1+w} \mid k e_k$; dividing by $p^w$ (since $\gcd(k / p^w, p) = 1$) yields $p^{r-1} \mid e_k$ for every $1 \le k \le M$.
+
+\emph{Step 2 (Closing $(4.3)$).} For $k \ge 1$ and $t \ge 1$, Step 1 gives $v_p(e_k p^t) \ge (r - 1) + t \ge r$, so $(4.3)$ holds immediately without even touching the binomial factor. For $k = 0$ and $1 \le t \le M$, we have $e_0 = 1$ and need $p^r \mid \binom{p^{r-1}}{t} p^t$. Write $u = v_p(t) \le r - 1$; the absorption identity $t \binom{p^{r-1}}{t} = p^{r-1} \binom{p^{r-1} - 1}{t - 1}$ shows that $v_p\bigl(\binom{p^{r-1}}{t}\bigr) \ge r - 1 - u$, whence
+
+\[
+v_p\left(\binom{p^{r-1}}{t} p^t\right) \ge r - 1 - u + t \ge r,
+\]
+
+because $t \ge p^u \ge u + 1$ for all $u \ge 0$ and $p \ge 2$. This establishes $(4.3)$ for all $0 \le k \le M$ and $t \ge 1$, proving $(4.2)$ and hence Theorem 1.3(2).
+
+\end{proof}
+
+In fact, equation $(4.2)$ yields more than $(1.13)$: the identities $D_{p^r, a+p}(x) = D_{p^r, a}(x)$ and $N_{p^r, a+p}(x) = N_{p^r, a}(x)$ hold separately in $(\mathbb{Z} / p^r \mathbb{Z})[x]$ (as any two polynomials with the same image in $(\mathbb{Z} / p^r \mathbb{Z})[[x]]$ coincide).
+
+\subsection{Explicit prime-power periods and universal ultimate periodicity}
+
+\begin{lemma}[Prime-power binomial period lifting; \leandecl{seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}prime\_\allowbreak{}pow\_\allowbreak{}explicit\_\allowbreak{}period}]
+
+Let $p$ be a prime, $r \ge 1$, and $T_p \ge 1$, and suppose $V_p(x) \mid (x^{T_p} - 1)$ in $\mathbb{F}_p[x]$. Then in $(\mathbb{Z} / p^r \mathbb{Z})[x]$,
+
+\begin{equation}\tag{4.5}
+\widetilde{V}_{p, p^r}(x)^{r p^{r-1}} \mid \bigl(x^{T_p p^{3r - 2}} - 1\bigr).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+
+Set $m = r p^{r-1}$ and $L = 3r - 2 \ge 1$. First, the condition $V_p(x) \mid (x^{T_p} - 1)$ lifts modulo $p$ to $\widetilde{V}_{p, p^r}(x) H(x) = x^{T_p} - 1 - p E(x)$ for some $H, E \in (\mathbb{Z} / p^r \mathbb{Z})[x]$, so raising to the $m$-th power and adding $p E$ binomially yields $\widetilde{V}_{p, p^r}(x)^m \mid (x^{T_p} - 1)^{m + r - 1}$ in $(\mathbb{Z} / p^r \mathbb{Z})[x]$ (since every term $(x^{T_p} - 1)^{m + r - 1 - i} (p E)^i$ has either $i \ge r$, so $p^i = 0$ in $\mathbb{Z} / p^r \mathbb{Z}$, or $m + r - 1 - i \ge m$, so $\widetilde{V}_{p, p^r}^m$ divides $(x^{T_p} - 1)^{m + r - 1 - i}$). Second, put $Y = x^{T_p} - 1$, so $x^{T_p p^L} - 1 = (1 + Y)^{p^L} - 1 = \sum_{j=1}^{p^L} \binom{p^L}{j} Y^j$. It suffices to check that $p^r \mid \binom{p^L}{j}$ for every $1 \le j < m + r - 1$: an elementary induction on $r \ge 1$ verifies $r p^{r-1} + r \le p^{2r - 1} + 1$ for every prime $p \ge 2$ (at $r = 1$, $2 \le p + 1$; at $r = 2$, $2p + 2 \le p^3 + 1$; and passing from $r \ge 2$ to $r + 1$ scales by $p^2 \ge 4$), so every $1 \le j \le m + r - 2$ satisfies $j < p^{2r - 1}$ and therefore $v_p(j) \le 2r - 2$. From $j \binom{p^L}{j} = p^L \binom{p^L - 1}{j - 1}$ we obtain $v_p\bigl(\binom{p^L}{j}\bigr) \ge L - v_p(j) \ge (3r - 2) - (2r - 2) = r$, so $\binom{p^L}{j} Y^j = 0$ in $(\mathbb{Z} / p^r \mathbb{Z})[x]$ for all $1 \le j < m + r - 1$, leaving $Y^{m + r - 1} \mid (x^{T_p p^L} - 1)$ and completing $(4.5)$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.3]
+
+Part (1) is Lemma 4.1 and part (2) is Lemma 4.2. For part (3), write $T = T_p p^{3r - 2}$ and use Lemma 4.3 to choose $F \in (\mathbb{Z} / p^r \mathbb{Z})[x]$ with $1 - x^T = \widetilde{V}_{p, p^r}(x)^{r p^{r-1}} F(x)$. Multiplying $(1.12)$ by $F(x)$ gives $(1 - x^T) A_{p^r}(x) = F(x) Q(x) \in (\mathbb{Z} / p^r \mathbb{Z})[x]$. For every $n \ge N = \deg(F Q) + 1$, extracting $[x^{n+T}]$ gives $\overline{a(n + T)} - \overline{a(n)} = [x^{n+T}](F Q) = 0$ since $n + T > \deg(F Q)$, proving $a(n + T) \equiv a(n) \pmod{p^r}$. At $p = 2$, $V_2(x) = 1 + x + x^2$ divides $x^3 - 1 = (x - 1)(1 + x + x^2)$ in $\mathbb{F}_2[x]$, so $T_2 = 3$ yields the explicit period $3 \cdot 2^{3r - 2}$ modulo $2^r$ for every $r \ge 1$.
+
+For part (4), it suffices by prime-power factorization $m = \prod_i p_i^{r_i}$ and the Chinese remainder theorem (taking $T = \mathrm{lcm}_i T_i$ and $N = \max_i N_i$) to treat $m = p^r$ with $p$ prime and $r \ge 1$. Because $V_p(0) = 1$ in $\mathbb{F}_p$, multiplication by $x$ acts invertibly on the finite quotient ring $\mathbb{F}_p[x] / (V_p(x))$ (since $\gcd(x, V_p(x)) = 1$ in $\mathbb{F}_p[x]$), so by finiteness of $\mathbb{F}_p[x] / (V_p(x))$ there exist $0 \le i < j$ with $x^i \equiv x^j \pmod{V_p(x)}$, giving $V_p(x) \mid x^i (x^{j-i} - 1)$ and hence $V_p(x) \mid (x^{T_p} - 1)$ with $T_p = j - i \ge 1$ (canceling $x^i$ using $V_p(0) = 1$). Applying part (3) completes the proof.
+
+\end{proof}
+
+\section{Parametric telescoping identities, factor pairing, and tree polynomials}
+
+Before turning to the sharp $2$-adic and odd-modulus evaluations, we record the short algebraic proofs of Theorem 1.6.
+
+\begin{proof}[Proof of Theorem 1.6]
+
+\emph{(1) Hanna's three parametric identities $(1.4)$--$(1.5)$.} Let $R$ be any commutative ring and $b, c \in R$. For the first identity of $(1.4)$, denote its $j$-th summand by $t_j^{(1)}(x) = x^j \prod_{k=1}^{j} (b + k x)(1 + b x + k x^2)^{-1} \in x^j R[[x]]$, and define $v_j(x) = t_j^{(1)}(x) (1 + b x + j x^2)$ for $j \ge 0$ (so $v_0(x) = 1 + b x$). Since $t_{j+1}^{(1)}(x) (1 + b x + (j + 1) x^2) = t_j^{(1)}(x) x (b + (j + 1) x)$, we have for every $j \ge 0$
+
+\begin{equation}\tag{5.1}
+v_j(x) - v_{j+1}(x) = t_j^{(1)}(x) \bigl((1 + b x + j x^2) - x(b + (j + 1) x)\bigr) = (1 - x^2) t_j^{(1)}(x).
+\end{equation}
+
+Summing $(5.1)$ over $0 \le j \le n$ gives $(1 - x^2) \sum_{j=0}^{n} t_j^{(1)}(x) = (1 + b x) - v_{n+1}(x)$; since $x^{n+1} \mid v_{n+1}(x)$, extracting $[x^n]$ proves $(1 - x^2) \sum_{j \ge 0} t_j^{(1)}(x) = 1 + b x$ in $R[[x]]$, and multiplying by $(1 - x^2)^{-1}$ gives the first formula in $(1.4)$.
+
+For the second identity of $(1.4)$, let $t_j^{(2)}(x) = x^j \prod_{k=1}^{j} (k + c x)(1 + k x + c x^2)^{-1}$ and set $w_j(x) = t_j^{(2)}(x) (1 + j x + c x^2)$ (so $w_0(x) = 1 + c x^2$); then
+
+\begin{equation}\tag{5.2}
+w_j(x) - w_{j+1}(x) = t_j^{(2)}(x) \bigl((1 + j x + c x^2) - x(j + 1 + c x)\bigr) = (1 - x) t_j^{(2)}(x),
+\end{equation}
+
+which telescopes identically to $(1 - x) \sum_{j \ge 0} t_j^{(2)}(x) = 1 + c x^2$.
+
+For $(1.5)$, let $t_j^{(3)}(x) = x^j \prod_{k=1}^{j} (b k + c k x)(1 + b k x + c k x^2)^{-1}$ and set $z_j(x) = t_j^{(3)}(x) (1 + b j x + c j x^2)$ (so $z_0(x) = 1$); then
+
+\begin{equation}\tag{5.3}
+z_j(x) - z_{j+1}(x) = t_j^{(3)}(x) \bigl((1 + b j x + c j x^2) - x(b(j + 1) + c(j + 1) x)\bigr) = (1 - b x - c x^2) t_j^{(3)}(x),
+\end{equation}
+
+which telescopes to $(1 - b x - c x^2) \sum_{j \ge 0} t_j^{(3)}(x) = 1$. Comparing $(5.1)$--$(5.3)$ with $(1.3)$ pinpoints why $A(x)$ itself fails to telescope over $\mathbb{Z}[[x]]$: in $S_j(x)$ the coefficients $(k, j + 1 - k)$ depend on $j$ in \emph{every} factor $1 \le k \le j$, so $S_{j+1}(x)$ is not a single-factor multiple of $S_j(x)$; passing modulo $m$ restores multiplicativity across shifts $j \mapsto j + m$ and produces the $m$-block rational structure of Theorem 1.1.
+
+\emph{(2) Quadratic factor pairing.} Direct expansion of $(1 + u x + v x^2)(1 + v x + u x^2)$ gives coefficient $u + v = s$ at $x$, coefficient $v + u v + u = s + q$ at $x^2$, coefficient $u^2 v + u v^2 = q s$ at $x^3$, and coefficient $u v = q$ at $x^4$, yielding $(1.21)$. In $(1.2)$, pairing $k$ with $n + 1 - k$ yields $s = n + 1$ and $q = k(n + 1 - k)$, showing that when $n$ is odd both $s$ and $q$ are even and every paired denominator factor is congruent to $1$ modulo $2$.
+
+\emph{(3) Labeled-rooted-tree row polynomials.} Factoring the numerators and denominators separately in $(1.2)$ yields $S_n(x) = x^n P_n(x) \prod_{k=1}^{n} (1 + k x + (n - k + 1) x^2)^{-1}$. For $P_n(x) = \prod_{k=1}^{n} (k + (n - k + 1) x)$: evaluating at $x = 1$ gives $\prod_{k=1}^{n} (n + 1) = (n + 1)^n$ (OEIS A000169 \cite{ref12}, enumerating labeled rooted trees on $n + 1$ vertices \cite{ref3,ref13}); evaluating at $x = 0$ gives $\prod_{k=1}^{n} k = n!$; extracting $[x^n]$ gives $\prod_{k=1}^{n} (n - k + 1) = n!$; reversing $k \mapsto n + 1 - k$ shows $x^n P_n(x^{-1}) = P_n(x)$, i.e., $[x^j] P_n(x) = [x^{n-j}] P_n(x)$ for $0 \le j \le n$; and induction over the product of strictly positive-coefficient linear factors $k + (n - k + 1) x$ ($1 \le k \le n$) proves $[x^j] P_n(x) > 0$ for all $0 \le j \le n$. As recorded by Chauve \cite{ref2} (see also \cite{ref10}), the coefficients $[x^j] P_n(x)$ form row $n + 1$ of OEIS A067948 (since A067948 is indexed from $n_{\mathrm{A067948}} = 1$, with row $m$ given by $\prod_{k=1}^{m-1} (k + (m - k) x)$); the initial rows $n = 0, \ldots, 5$ are displayed in Table 2.
+
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Initial numerator polynomials $P_n(x) = \prod_{k=1}^{n} (k + (n - k + 1) x)$ (\leandecl{tree\allowbreak{}Row\allowbreak{}Poly n}, equal to row $n + 1$ of OEIS A067948), with edge values $P_n(0) = [x^n] P_n(x) = n!$ and row sums $P_n(1) = (n + 1)^n$ (OEIS A000169).}
+\label{tab:2}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rllrr@{}}
+\toprule
+$n$ & A067948 row & Coefficients $[x^0], \ldots, [x^n]$ of $P_n(x)$ & $P_n(0) = [x^n] P_n$ & $P_n(1) = (n + 1)^n$ \\
+\midrule
+$0$ & $1$ & $1$ & $1$ & $1$ \\
+$1$ & $2$ & $1, 1$ & $1$ & $2$ \\
+$2$ & $3$ & $2, 5, 2$ & $2$ & $9$ \\
+$3$ & $4$ & $6, 26, 26, 6$ & $6$ & $64$ \\
+$4$ & $5$ & $24, 154, 269, 154, 24$ & $24$ & $625$ \\
+$5$ & $6$ & $120, 1044, 2724, 2724, 1044, 120$ & $120$ & $7776$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sharp \texorpdfstring{$2$}{2}-adic and odd-modulus classifications, nonvanishing, and formalization}
+
+\subsection{Cyclotomic rationality modulo \texorpdfstring{$32, 16, 8, 4, 2$}{32, 16, 8, 4, 2} and resolution of Hanna's conjectures}
+
+We prove all five $2$-adic rational generating functions in Theorem 1.4(1) top-down from $m = 32$, using Theorem 1.3(2) to collapse the $32$ residue blocks into just two parity classes.
+
+\begin{proof}[Proof of Theorem 1.4]
+
+\emph{(1) Rational generating functions modulo $32, 16, 8, 4, 2$.} Applying Theorem 1.3(2) with $p = 2$ and $r = 5$ gives by induction on $b \ge 0$
+
+\begin{equation}\tag{6.1}
+V_{32, 2b}(x) = V_{32, 0}(x), \qquad V_{32, 2b + 1}(x) = V_{32, 1}(x) \qquad \text{in } (\mathbb{Z} / 32\mathbb{Z})[x].
+\end{equation}
+
+In fact $\deg V_{32, 0} = 47$ and $\deg V_{32, 1} = 36$ (for odd $a = 2b + 1$, the linear product $N_{32, 1}(x)$ already vanishes identically modulo $32$, and all block numerators $U_{32, 2b+1}(x)$ vanish identically modulo $32$ for $2b + 1 \ge 11$ because $v_2((2b + 1)!) \ge 8 > 5$ and each odd linear factor pair contributes a factor of $2$). Partitioning $(1.8)$ for $m = 32$ into even and odd residue classes yields
+
+\begin{equation}\tag{6.2}
+V_{32, 0}(x) \sum_{b=0}^{15} B_{32, 2b}(x) = U_{32}^{\mathrm{ev}}(x), \qquad V_{32, 1}(x) \sum_{b=0}^{15} B_{32, 2b+1}(x) = U_{32}^{\mathrm{od}}(x),
+\end{equation}
+
+where the even sum $U_{32}^{\mathrm{ev}}(x) = \sum_{b=0}^{15} U_{32, 2b}(x)$ has degree $47$ and the odd sum $U_{32}^{\mathrm{od}}(x) = \sum_{b=0}^{15} U_{32, 2b+1}(x) = \sum_{b=0}^{4} U_{32, 2b+1}(x)$ has degree $40$. Exact polynomial division in $(\mathbb{Z} / 32\mathbb{Z})[x]$ produces unique degree-$19$ and degree-$18$ quotients
+
+\[
+\begin{aligned} Q_{32}^{\mathrm{ev}}(x) &= 1 + 5x + 17x^2 + 7x^3 + 25x^4 + 19x^5 + 7x^6 + 13x^7 + 19x^8 + 21x^9 + 7x^{10} \\ &\quad + 29x^{11} + 24x^{12} + 14x^{13} + 20x^{14} + 4x^{15} + 8x^{17} + 16x^{18} + 16x^{19}, \\ Q_{32}^{\mathrm{od}}(x) &= x + 5x^2 + 20x^3 + 14x^4 + 19x^5 + 5x^6 + 18x^7 + 18x^8 + 15x^9 + 13x^{10} \\ &\quad + 16x^{11} + 6x^{12} + 16x^{13} + 12x^{14} + 24x^{15} + 8x^{16} + 16x^{18} \end{aligned}
+\]
+
+satisfying the exact polynomial identities
+
+\begin{equation}\tag{6.3}
+\Phi_3(x)^5 U_{32}^{\mathrm{ev}}(x) = Q_{32}^{\mathrm{ev}}(x) V_{32, 0}(x), \qquad \Phi_3(x)^5 U_{32}^{\mathrm{od}}(x) = Q_{32}^{\mathrm{od}}(x) V_{32, 1}(x)
+\end{equation}
+
+in $(\mathbb{Z} / 32\mathbb{Z})[x]$. Because $V_{32, 0}(0) = V_{32, 1}(0) = 1$, canceling the units $V_{32, 0}(x)$ and $V_{32, 1}(x)$ in $(\mathbb{Z} / 32\mathbb{Z})[[x]]$ gives $\Phi_3(x)^5 \sum_{b=0}^{15} B_{32, 2b}(x) = Q_{32}^{\mathrm{ev}}(x)$ and $\Phi_3(x)^5 \sum_{b=0}^{15} B_{32, 2b+1}(x) = Q_{32}^{\mathrm{od}}(x)$; adding the two yields $\Phi_3(x)^5 A_{32}(x) = Q_{32}^{\mathrm{ev}}(x) + Q_{32}^{\mathrm{od}}(x) = Q_{32}(x)$ as in $(1.17)$.
+
+\begin{itemize}
+
+\item reducing $(1.17)$ modulo $16$ gives $Q_{32}(x) \equiv \Phi_3(x)^2 Q_{16}(x) \pmod{16}$, so canceling $\Phi_3(x)^2$ yields $\Phi_3(x)^3 A_{16}(x) = Q_{16}(x)$ as in $(1.16)$;
+
+\item reducing $(1.16)$ modulo $8$ yields directly $\Phi_3(x)^3 A_8(x) = Q_8(x)$ as in $(1.15)$;
+
+\item reducing $(1.15)$ modulo $4$ gives $Q_8(x) \equiv \Phi_3(x) Q_4(x) \pmod 4$, so canceling $\Phi_3(x)$ yields $\Phi_3(x)^2 A_4(x) = Q_4(x)$ as in $(1.14)$;
+
+\item reducing $(1.14)$ modulo $2$ gives $Q_4(x) \equiv 1 + x + x^2 + x^3 + x^4 + x^5 = (1 + x)(1 + x + x^2)^2 = (1 + x) \Phi_3(x)^2 \pmod 2$, so canceling $\Phi_3(x)^2$ yields $A_2(x) = 1 + x$.
+
+\end{itemize}
+
+\emph{(2) Exact periodic tables and minimal period-preperiod pairs.} To pass from a rational identity $D(x) A_m(x) = U(x)$ in $(\mathbb{Z} / m\mathbb{Z})[[x]]$ (with $D(0) = 1$) to the complete coefficient table of $A_m(x)$ with preperiod polynomial $P_{\mathrm{init}}(x) = \sum_{n=0}^{n_0 - 1} c_n x^n$ ($\deg P_{\mathrm{init}} < n_0$) and fundamental-period polynomial $P_{\mathrm{per}}(x) = \sum_{r=0}^{T-1} d_r x^r$ ($\deg P_{\mathrm{per}} < T$), one verifies the single polynomial identity
+
+\begin{equation}\tag{6.4}
+(1 - x^T) U(x) = D(x) \bigl((1 - x^T) P_{\mathrm{init}}(x) + x^{n_0} P_{\mathrm{per}}(x)\bigr) \qquad \text{in } (\mathbb{Z} / m\mathbb{Z})[x].
+\end{equation}
+
+Canceling the unit $D(x)$ in $(\mathbb{Z} / m\mathbb{Z})[[x]]$ yields $(1 - x^T)(A_m(x) - P_{\mathrm{init}}(x)) = x^{n_0} P_{\mathrm{per}}(x)$, whence $\overline{a(n)} = c_n$ for all $0 \le n < n_0$ and $\overline{a(n_0 + T q + r)} = d_r$ for all $q \ge 0$ and $0 \le r < T$, and in particular $a(n + T) \equiv a(n) \pmod m$ for all $n \ge n_0$. For minimality of $T$, if $1 \le T' < T$ were an eventual period from some $N$, then $d = \gcd(T, T') < T$ would divide $T$ and (via a B\'ezout combination $T u - T' v = d$ or $T' v - T u = d$ with $u, v \ge 0$) be a period from $\max(n_0, N)$; since every proper divisor of $T = 2^{\alpha} 3^{\beta}$ ($\alpha, \beta \ge 1$) divides either $T / 2$ or $T / 3$, a single pair of witness indices $r_0 \ge n_0$ with $a(r_0 + T / 2) \not\equiv a(r_0) \pmod m$ and $a(r_0 + T / 3) \not\equiv a(r_0) \pmod m$ rules out all $1 \le T' < T$ simultaneously. Minimality of $n_0 \ge 1$ follows from the single inequality $a(n_0 - 1 + T) \not\equiv a(n_0 - 1) \pmod m$.
+
+\begin{itemize}
+
+\item $m = 4$, $(T, n_0) = (6, 4)$: preperiod $(1, 1, 2, 0)$, period starting at $n = 4$ equal to $(2, 0, 0, 2, 2, 2)$; witnesses $a(5 + 3) \equiv 2 \not\equiv 0 \equiv a(5)$ (period $3$) and $a(5 + 2) \equiv 2 \not\equiv 0 \equiv a(5)$ (period $2$), plus $a(3) \equiv 0 \not\equiv 2 \equiv a(9) \pmod 4$;
+
+\item $m = 8$, $(T, n_0) = (12, 6)$: preperiod $(1, 1, 2, 4, 2, 4)$, period starting at $n = 6$ equal to $(0, 2, 6, 2, 2, 0, 4, 6, 6, 6, 6, 0)$; witnesses $a(6 + 6) \equiv 4 \not\equiv 0 \equiv a(6)$ and $a(6 + 4) \equiv 2 \not\equiv 0 \equiv a(6)$, plus $a(5) \equiv 4 \not\equiv 0 \equiv a(17) \pmod 8$;
+
+\item $m = 16$, $(T, n_0) = (24, 8)$: preperiod $(1, 1, 2, 4, 10, 12, 8, 2)$, period starting at $n = 8$ with $a(8) \equiv 6$, $a(20) \equiv 6$, $a(9 + 12) \equiv 2 \not\equiv 10 \equiv a(9)$ and $a(9 + 8) \equiv 8 \not\equiv 10 \equiv a(9)$, plus $a(7) \equiv 2 \not\equiv 10 \equiv a(31) \pmod{16}$;
+
+\item $m = 32$, $(T, n_0) = (48, 10)$: preperiod $(1, 1, 2, 4, 10, 28, 24, 18, 6, 26)$, period starting at $n = 10$ with $a(10 + 24) \equiv 2 \not\equiv 18 \equiv a(10)$ and $a(10 + 16) \equiv 30 \not\equiv 18 \equiv a(10)$, plus $a(9) \equiv 26 \not\equiv 10 \equiv a(57) \pmod{32}$.
+
+\end{itemize}
+
+\emph{(3) Resolution of Conjectures (H.1) and (H.2).} From the modulo-$4$ table, for every $n = q + 1 \ge 1$ we rewrite $6n = 4 + 6q + 2$ ($d_2 = 0$), $6n + 5 = 4 + 6(q + 1) + 1$ ($d_1 = 0$), and for $k \in \{1, 2, 3, 4\}$, $6n + k = 4 + 6q + (k + 2)$ with $k + 2 \in \{3, 4, 5, 6\}$, giving $d_3 = d_4 = d_5 = d_0 = 2$. Hence $a(6n + k) \equiv 0 \pmod 4$ for $k \in \{0, 5\}$ and $a(6n + k) \equiv 2 \pmod 4$ for $k \in \{1, 2, 3, 4\}$, proving both conjectures for all $n > 0$.
+
+\begin{itemize}
+
+\item for $n \ge 1$ and $k \in \{1, 2, 3, 4\}$, $a(6n + k) \equiv 2 \pmod 4$ gives $2 \mid a(6n + k)$ and $4 \nmid a(6n + k)$, so $v_2(a(6n + k)) = 1$;
+
+\item for $n \ge 1$, the four residue classes of $6n + 5$ modulo $24$ are $11, 17, 23, 29$ (i.e., offsets $r \in \{3, 9, 15, 21\}$ in the modulo-$16$ period starting at $n_0 = 8$), and all four entries of the modulo-$16$ period equal $8$, proving the uniform supercongruence $a(6n + 5) \equiv 8 \pmod{16}$ and hence $v_2(a(6n + 5)) = 3$ for all $n \ge 1$ (in fact modulo $32$ the eight sub-classes $11, 17, 23, 29, 35, 41, 47, 53$ alternate as $8, 24, 8, 24, 8, 24, 8, 24$, so $a(12m + 11) \equiv 8 \pmod{32}$ and $a(12m + 17) \equiv 24 \pmod{32}$ for all $m \ge 0$);
+
+\item for $n \ge 1$, writing $12n = 6 + 12(n - 1) + 6$ hits offset $r = 6$ of the modulo-$8$ period, where $d_6 = 4$, giving $a(12n) \equiv 4 \pmod 8$ and $v_2(a(12n)) = 2$;
+
+\item for $n = 0$, $a(6) \equiv 8 \pmod{16}$ lies in the modulo-$16$ preperiod, and for $n \ge 1$, $24n + 6 = 8 + 24(n - 1) + 22$ hits offset $r = 22$ of the modulo-$16$ period, where $d_{22} = 8$, giving $a(24n + 6) \equiv 8 \pmod{16}$ and $v_2(a(24n + 6)) = 3$ for all $n \ge 0$;
+
+\item for $n \ge 0$, $48n + 42 = 10 + 48n + 32$ hits offset $r = 32$ of the modulo-$32$ period, where $d_{32} = 16$, giving $a(48n + 42) \equiv 16 \pmod{32}$ and $v_2(a(48n + 42)) = 4$;
+
+\item for $n \ge 0$, $48n + 18 = 10 + 48n + 8$ hits offset $r = 8$ of the modulo-$32$ period, where $d_8 = 0$, giving $32 \mid a(48n + 18)$.
+
+\end{itemize}
+
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete summary of the certified $2$-adic and odd-modulus rational generating functions $D_m(x) A_m(x) = Q_m(x)$, exact minimal period-preperiod pairs $(T, n_0)$, and zero counts per fundamental period (Theorems 1.4 and 1.5).}
+\label{tab:3}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rlrrll@{}}
+\toprule
+$m$ & Denominator $D_m(x)$ & $\deg D_m$ & $\deg Q_m$ & Min. $(T, n_0)$ & Zeros in $[n_0, n_0 + T)$ \\
+\midrule
+$2$ & $1$ & $0$ & $1$ & $(1, 2)$ & $1 / 1$ \\
+$4$ & $(1 + x + x^2)^2$ & $4$ & $7$ & $(6, 4)$ & $2 / 6$ \\
+$8$ & $(1 + x + x^2)^3$ & $6$ & $11$ & $(12, 6)$ & $3 / 12$ \\
+$16$ & $(1 + x + x^2)^3$ & $6$ & $13$ & $(24, 8)$ & $1 / 24$ \\
+$32$ & $(1 + x + x^2)^5$ & $10$ & $19$ & $(48, 10)$ & $1 / 48$ \\
+$3$ & $1 - x^2 - x^3 - x^4$ & $4$ & $3$ & $(24, 0)$ & $8 / 24$ \\
+$9$ & $(1 - x^2 - x^3 - x^4)^2$ & $8$ & $8$ & $(72, 1)$ & $8 / 72$ \\
+$5$ & $1 - x^4 - x^5 - x^6 - x^7 - x^8$ & $8$ & $7$ & $(120, 0)$ & $24 / 120$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $2$-adic valuation partition of $a(n)$ across all $48$ residue classes modulo $48$, with every finite preperiod exception listed explicitly (Theorem 1.4(4) and Table 1).}
+\label{tab:4}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{1.65in}>{\raggedright\arraybackslash}p{1.85in}@{}}
+\toprule
+Arithmetic progression & Count mod $48$ & Exact law & Exceptions \\
+\midrule
+$n \equiv 1, 2, 3, 4 \pmod 6$ & $32$ & $v_2(a(n)) = 1$ for $n \ge 6$ (and $n = 2, 4$) & $a(1) = 1$ ($v_2 = 0$), $a(3) = 4$ ($v_2 = 2$) \\
+$n \equiv 5 \pmod 6$ & $8$ & $v_2(a(n)) = 3$ ($a(n) \equiv 8 \pmod{16}$) for $n \ge 11$ & $a(5) = 28$ ($v_2 = 2$) \\
+$n \equiv 0 \pmod{12}$ & $4$ & $v_2(a(n)) = 2$ ($a(n) \equiv 4 \pmod 8$) for $n \ge 12$ & $a(0) = 1$ ($v_2 = 0$) \\
+$n \equiv 6 \pmod{24}$ & $2$ & $v_2(a(n)) = 3$ ($a(n) \equiv 8 \pmod{16}$) for $n \ge 6$ & none \\
+$n \equiv 42 \pmod{48}$ & $1$ & $v_2(a(n)) = 4$ ($a(n) \equiv 16 \pmod{32}$) for $n \ge 42$ & none \\
+$n \equiv 18 \pmod{48}$ & $1$ & $v_2(a(n)) \ge 5$ ($32 \mid a(n)$) for $n \ge 18$ & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Empirical $2$-adic sharpening beyond $r = 5$]
+
+Numerical evaluation of $A_{64}(x)$ shows that the pattern of Table 3 continues to $r = 6$: $\Phi_3(x)^6 A_{64}(x)$ is a polynomial of degree $23$ over $\mathbb{Z} / 64\mathbb{Z}$ and the minimal period-preperiod pair modulo $64$ is $(96, 12)$. This suggests---as an unproved numerical observation beyond $r = 5$---that for every $r \ge 2$, $\Phi_3(x)^r A_{2^r}(x)$ is a polynomial of degree at most $4r - 1$ over $\mathbb{Z} / 2^r \mathbb{Z}$ (with occasional extra $\Phi_3$-cancellation as at $r = 4$) and that $(a(n) \bmod 2^r)_{n \ge 0}$ has exact minimal period $3 \cdot 2^{r-1}$ and exact minimal preperiod $2r$.
+
+\end{remark}
+
+\subsection{Odd-modulus classifications modulo \texorpdfstring{$3, 9, 5$}{3, 9, 5}, unconditional nonvanishing, and initial terms}
+
+\begin{proof}[Proof of Theorem 1.5]
+
+\emph{(1) and (2) Moduli $9$ and $3$.} By Theorem 1.3(2) with $p = 3$ and $r = 2$, $V_{9, a+3}(x) = V_{9, a}(x)$ for all $a \ge 0$, leaving just three block denominators $V_{9, 0}, V_{9, 1}, V_{9, 2} \in (\mathbb{Z} / 9\mathbb{Z})[x]$ (of degrees $14, 14, 12$). Grouping the nine blocks of $(1.8)$ into the three triples $B_{9, j} + B_{9, j+3} + B_{9, j+6}$ ($j = 0, 1, 2$), exact polynomial multiplication in $(\mathbb{Z} / 9\mathbb{Z})[x]$ verifies $(1 - x^2 - x^3 - x^4)^2 (U_{9, j} + U_{9, j+3} + U_{9, j+6}) = Q_9^{(j)}(x) V_{9, j}(x)$ with
+
+\[
+\begin{aligned} Q_9^{(0)}(x) &= 1 + 7x^2 + 4x^3 + 7x^4 + x^5 + x^6 + x^7 + x^9 + 3x^{10} + 3x^{11}, \\ Q_9^{(1)}(x) &= x + 6x^3 + 5x^4 + 5x^5 + 2x^6 + x^7 + 8x^8 + 8x^9 + 3x^{10} + 6x^{11}, \\ Q_9^{(2)}(x) &= 2x^2 + 8x^3 + 2x^5 + 6x^6 + 8x^7 + 7x^8 + 3x^{10}. \end{aligned}
+\]
+
+Canceling the units $V_{9, j}(x)$ and summing over $j = 0, 1, 2$ cancels all degrees $9, 10, 11$ as well as $x^2, x^3, x^6$, giving $(1.19)$: $(1 - x^2 - x^3 - x^4)^2 A_9(x) = 1 + x + 3x^4 + 8x^5 + x^7 + 6x^8$. Equation $(6.4)$ with $(T, n_0) = (72, 1)$ and $P_{\mathrm{init}}(x) = 1$ certifies the length-$72$ period from $n = 1$; since $72 = 2^3 \cdot 3^2$, the witnesses $a(1 + 36) \equiv 5 \not\equiv 1 \equiv a(1) \pmod 9$ and $a(1 + 24) \equiv 4 \not\equiv 1 \equiv a(1) \pmod 9$ exclude all proper periods, and $a(72) \equiv 4 \not\equiv 1 \equiv a(0) \pmod 9$ proves minimality of $n_0 = 1$.
+
+Reducing $(1.19)$ modulo $3$ gives $1 + x + 3x^4 + 8x^5 + x^7 + 6x^8 \equiv 1 + x + 2x^5 + x^7 \equiv (1 - x^2 - x^3 - x^4)(1 + x + x^2 + 2x^3) \pmod 3$, so canceling the unit $1 - x^2 - x^3 - x^4$ in $\mathbb{F}_3[[x]]$ yields $(1 - x^2 - x^3 - x^4) A_3(x) = 1 + x + x^2 + 2x^3$ (with $[x^3] U_3 = 2 = (3 + 1) / 2$, illustrating Theorem 1.2(2)). In $\mathbb{F}_3[x]$, $V_3(x) = 1 - x^2 - x^3 - x^4 = (1 + x)^2 (1 + x - x^2)$, where $1 + x - x^2 = -(x^2 - x - 1)$ is a primitive quadratic of order $3^2 - 1 = 8$ and the squared linear factor $(1 + x)^2$ contributes a factor of $3$ in characteristic $3$ (see \cite[Ch.~3]{ref11}), explaining the exact order $3 \cdot 8 = 24$ of $V_3(x)$. Equation $(6.4)$ with $(T, n_0) = (24, 0)$ yields the exact fundamental period of $(a(n) \bmod 3)_{n \ge 0}$,
+
+\[
+(1, 1, 2, 1, 1, 1, 1, 0, 0, 2, 1, 2, 0, 2, 0, 1, 2, 0, 0, 0, 2, 0, 2, 2),
+\]
+
+which has exactly $8$ zeros (at $n \in \{7, 8, 12, 14, 17, 18, 19, 21\}$), satisfies $a(12) \equiv 0 \not\equiv 1 \equiv a(0) \pmod 3$ and $a(8) \equiv 0 \not\equiv 1 \equiv a(0) \pmod 3$ (excluding every proper divisor of $24 = 2^3 \cdot 3$), and satisfies $V_3(x) \mid (x^{24} - 1)$ in $\mathbb{F}_3[x]$, so Theorem 1.3(3) yields period $24 \cdot 3^{3r - 2}$ modulo $3^r$ for every $r \ge 1$.
+
+\emph{(3) Modulus $5$.} Evaluating $U_5(x) = \sum_{a=0}^{4} U_{5, a}(x)$ in Theorem 1.2(1) gives $(1.20)$, with leading term $3x^7 = \frac{5 + 1}{2} x^{2 \cdot 5 - 3}$. Over $\mathbb{F}_5$, $-V_5(x)$ factors into irreducibles as $(x + 1)(x - 2)(x - 3)^2 (x^2 - x + 1)(x^2 - x + 2)$, whose irreducible factors have orders $2, 4, 4, 6, 24$ (with the squared factor $(x - 3)^2$ multiplying by $5$ in characteristic $5$ to order $20$), so every factor divides $(x^{24} - 1)^2$ and hence $V_5(x) \mid (x^{24} - 1)^2 \mid (x^{24} - 1)^5 = x^{120} - 1$ in $\mathbb{F}_5[x]$, with exact order $\mathrm{lcm}(2, 4, 20, 6, 24) = 120$. Equation $(6.4)$ with $(T, n_0) = (120, 0)$ certifies the exact length-$120$ fundamental period of $(a(n) \bmod 5)_{n \ge 0}$, which contains exactly $24$ zeros ($7, 5, 6, 6$ in the four consecutive blocks of length $30$); since $120 = 2^3 \cdot 3 \cdot 5$, the three witnesses $a(60) \equiv 3 \not\equiv 1 \equiv a(0)$, $a(40) \equiv 0 \not\equiv 1 \equiv a(0)$, and $a(24) \equiv 0 \not\equiv 1 \equiv a(0) \pmod 5$ rule out all proper periods, and Theorem 1.3(3) with $T_5 = 120$ gives period $120 \cdot 5^{3r - 2}$ modulo $5^r$ for every $r \ge 1$.
+
+\emph{(4) Nonvanishing on $239 / 240$ of $\mathbb{N}$.} All ten preperiod residues of $a(0), \ldots, a(9)$ modulo $32$ are nonzero, and inside the length-$48$ fundamental period of $a(n) \bmod 32$ starting at $n_0 = 10$ the unique zero occurs at offset $r = 8$, i.e., $n = 10 + 48q + 8 = 48q + 18$. Thus $a(n) \not\equiv 0 \pmod{32}$, and hence $a(n) \ne 0$, for every $n \not\equiv 18 \pmod{48}$. Splitting the remaining class $n \equiv 18 \pmod{48}$ into five classes modulo $\mathrm{lcm}(48, 120) = 240$ and reducing modulo $120$, the certified modulo-$5$ table yields:
+
+\[
+\begin{gathered}
+a(240k + 18) \equiv 2, \qquad a(240k + 66) \equiv 4, \qquad a(240k + 114) \equiv 1, \\
+a(240k + 162) \equiv 3, \qquad a(240k + 210) \equiv 0 \pmod 5.
+\end{gathered}
+\]
+
+Four of the five classes are nonzero modulo $5$, leaving only $n \equiv 210 \pmod{240}$ and proving $a(n) \ne 0$ for all $n \not\equiv 210 \pmod{240}$. (Of course one expects $a(n) > 0$ for every $n \ge 0$, though the individual summands $S_j(x)$ have alternating-sign coefficients of large magnitude.)
+
+\emph{(5) Initial terms.} Truncating each $S_j(x)$ ($0 \le j \le 8$) modulo $x^9$ in $\mathbb{Z}[[x]]$ via $D_j(x) T_j(x) \equiv P_j(x) \pmod{x^{9-j}}$ with $D_j(x) = \prod_{k=1}^{j} (1 + k x + (j - k + 1) x^2)$ and summing $\sum_{j=0}^{8} x^j T_j(x)$ gives $1 + x + 2x^2 + 4x^3 + 10x^4 + 28x^5 + 88x^6 + 306x^7 + 1158x^8 + O(x^9)$, agreeing with Table 1 and \cite{ref7}.
+
+\end{proof}
+
+\subsection{Mechanical verification in Lean 4}
+
+All definitions, lemmas, and theorems in this paper have been completely formalized and machine-verified in the self-contained 6,148-line Lean~4 module \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean} (under Lean \texttt{v4.35.0-rc2}) importing only three Mathlib modules (\leandecl{Mathlib.\allowbreak{}Number\allowbreak{}Theory.\allowbreak{}Padics.\allowbreak{}Padic\allowbreak{}Val.\allowbreak{}Basic}, \leandecl{Mathlib.\allowbreak{}Number\allowbreak{}Theory.\allowbreak{}Wilson}, and \leandecl{Mathlib.\allowbreak{}Ring\allowbreak{}Theory.\allowbreak{}Power\allowbreak{}Series.\allowbreak{}Inverse}). Every proof checks with zero \texttt{sorry}, zero custom axioms (relying solely on the standard foundational axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}), zero \texttt{decide} or \texttt{native\_\allowbreak{}decide} or compiler-trust extensions, and zero linter warnings under the full strict Mathlib standard linter set at default heartbeat and recursion-depth limits. All finite-ring and integer polynomial identities in Section 6 are discharged inside the Lean kernel through verified coefficient-list representations of $(\mathbb{Z} / m\mathbb{Z})[x]$ and $\mathbb{Z}[x]$ linked homomorphically to Mathlib's \leandecl{Polynomial} and \leandecl{Power\allowbreak{}Series} APIs (with $16$- and $32$-factor products modulo $32$ decomposed into verified $8$-factor subproducts).
+
+The \leandecl{Oeis\allowbreak{}A363110} namespace exposes 21 tactic-free public definitions: \leandecl{factor\allowbreak{}Series} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L56}), \leandecl{term\allowbreak{}Series} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L63}), \leandecl{seq\allowbreak{}A} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L67}), \leandecl{ogf\allowbreak{}A} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L71}), \leandecl{ogf\allowbreak{}Mod} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L75}), \leandecl{block\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L80}), \leandecl{block\allowbreak{}Den\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L91}), \leandecl{prime\allowbreak{}Den\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L102}), \leandecl{prime\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L106}), \leandecl{prime\allowbreak{}Den\allowbreak{}Lift\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L110}), \leandecl{cyclotomic\allowbreak{}Three} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L114}), \leandecl{mod\allowbreak{}Four\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L118}), \leandecl{mod\allowbreak{}Eight\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L123}), \leandecl{mod\allowbreak{}Sixteen\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L129}), \leandecl{mod\allowbreak{}Thirty\allowbreak{}Two\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L136}), \leandecl{mod\allowbreak{}Nine\allowbreak{}Num\allowbreak{}Poly} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L144}), \leandecl{Is\allowbreak{}Periodic\allowbreak{}Mod\allowbreak{}From} (at \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L149}), \leandecl{Is\allowbreak{}Minimal\allowbreak{}Period\allowbreak{}Mod} (at \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L153}), \leandecl{tree\allowbreak{}Row\allowbreak{}Poly} (at \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L161}), \leandecl{param\allowbreak{}Term} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L167}), and \leandecl{param\allowbreak{}Series} (\leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L175}), along with the 53 exported theorems cataloged in strictly ascending line order in Table 5.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.88in}>{\raggedright\arraybackslash}p{2.40in}l@{}}
+\caption{Complete correspondence between paper results and all 53 exported theorems in \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean}.}\label{tab:5}\\
+\toprule
+Paper result & Lean 4 declaration & Source location \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{Table 5 (continued)}}\\
+\toprule
+Paper result & Lean 4 declaration & Source location \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\footnotesize\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Theorem 1.1(1) (eq. $(1.8)$, $m$-block decomposition) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}eq\_\allowbreak{}sum\_\allowbreak{}blocks} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L670} \\
+Theorem 1.1(2) (all-modulus rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}all\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L697} \\
+Theorem 1.2(1) / Lemma 3.1 ($V_{p,a} = V_p$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}block\allowbreak{}Den\allowbreak{}Poly\_\allowbreak{}prime} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1003} \\
+Theorem 1.2(1) ($V_p A_p = U_p$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}prime\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1098} \\
+Theorem 1.2(2) ($\deg U_p = 2p - 3$, lead $(p+1)/2$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}prime\allowbreak{}Num\allowbreak{}Poly\_\allowbreak{}nat\allowbreak{}Degree\_\allowbreak{}and\_\allowbreak{}leading\allowbreak{}Coeff} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1812} \\
+Theorem 1.2(3) (eq. $(1.10)$, odd-prime recurrence) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}prime\_\allowbreak{}recurrence} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1866} \\
+Theorem 1.2(3) (eq. $(1.11)$, sharp threshold) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}prime\_\allowbreak{}recurrence\_\allowbreak{}sharp} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1884} \\
+Theorem 1.2(4) (odd-prime pure periodicity) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}prime\_\allowbreak{}purely\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L1907} \\
+Theorem 1.3(1) / Lemma 4.1 (eq. $(1.12)$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}prime\_\allowbreak{}pow\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L2168} \\
+Theorem 1.3(2) / Lemma 4.2 (eq. $(1.13)$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}block\allowbreak{}Den\allowbreak{}Poly\_\allowbreak{}prime\_\allowbreak{}pow\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L2865} \\
+Theorem 1.3(3) / Lemma 4.3 (period $T_p p^{3r-2}$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}prime\_\allowbreak{}pow\_\allowbreak{}explicit\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3211} \\
+Theorem 1.3(3) (period $3 \cdot 2^{3r-2}$ mod $2^r$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}two\_\allowbreak{}pow\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3238} \\
+Theorem 1.3(4) (ultimate periodicity for all $m \ge 1$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}all\_\allowbreak{}ultimately\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3375} \\
+Theorem 1.6(1) (eq. $(1.4)$, first Hanna identity) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}identity\_\allowbreak{}one} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3494} \\
+Theorem 1.6(1) (eq. $(1.4)$, second Hanna identity) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}identity\_\allowbreak{}two} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3542} \\
+Theorem 1.6(1) (eq. $(1.5)$, third Hanna identity) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}identity\_\allowbreak{}three} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3591} \\
+Theorem 1.6(2) (eq. $(1.21)$, quadratic pairing) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}quadratic\_\allowbreak{}pairing\_\allowbreak{}identity} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3642} \\
+Theorem 1.6(3) ($S_n$ via \leandecl{tree\allowbreak{}Row\allowbreak{}Poly n}) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}term\allowbreak{}Series\_\allowbreak{}eq\_\allowbreak{}tree\allowbreak{}Row\allowbreak{}Poly} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3655} \\
+Theorem 1.6(3) (A067948 / A000169 properties) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}tree\allowbreak{}Row\allowbreak{}Poly\_\allowbreak{}properties} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L3671} \\
+Theorem 1.4(1) (eq. $(1.17)$, mod-$32$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}thirty\allowbreak{}Two\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5019} \\
+Theorem 1.4(1) (eq. $(1.16)$, mod-$16$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}sixteen\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5096} \\
+Theorem 1.4(1) (eq. $(1.15)$, mod-$8$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}eight\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5116} \\
+Theorem 1.4(1) (eq. $(1.14)$, mod-$4$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}four\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5130} \\
+Theorem 1.4(1) ($A_2(x) = 1 + x$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}two\_\allowbreak{}eq} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5148} \\
+Theorem 1.4(2) ($2 \mid a(n)$ for $n \ge 2$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}even\_\allowbreak{}of\_\allowbreak{}two\_\allowbreak{}le} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5168} \\
+Theorem 1.4(2) (min. pair $(1, 2)$ mod $2$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}two\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5175} \\
+Theorem 1.4(2) (min. pair $(6, 4)$ mod $4$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}four\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5331} \\
+Theorem 1.4(2) (min. pair $(12, 6)$ mod $8$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}eight\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5337} \\
+Theorem 1.4(2) (min. pair $(24, 8)$ mod $16$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}sixteen\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5343} \\
+Theorem 1.4(2) (min. pair $(48, 10)$ mod $32$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}thirty\allowbreak{}Two\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5349} \\
+Theorem 1.4(3) (Conjecture (H.1)) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}conjecture\_\allowbreak{}one} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5356} \\
+Theorem 1.4(3) (Conjecture (H.2)) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}conjecture\_\allowbreak{}two} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5370} \\
+Theorem 1.4(3) (eq. $(1.18)$, (H.1) and (H.2)) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}hanna\_\allowbreak{}conjectures} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5388} \\
+Theorem 1.4(4) ($a(6n+5) \equiv 8 \pmod{16}$, $n > 0$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}six\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}five\_\allowbreak{}mod\_\allowbreak{}sixteen} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5416} \\
+Theorem 1.4(4) ($v_2(a(6n+k)) = 1$, $k \in \{1,2,3,4\}$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}padic\allowbreak{}Val\allowbreak{}Int\_\allowbreak{}two\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}one\_\allowbreak{}to\_\allowbreak{}four} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5438} \\
+Theorem 1.4(4) ($v_2(a(6n+5)) = 3$, $n > 0$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}padic\allowbreak{}Val\allowbreak{}Int\_\allowbreak{}two\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}five} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5445} \\
+Theorem 1.4(4) ($v_2(a(12n)) = 2$, $n > 0$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}padic\allowbreak{}Val\allowbreak{}Int\_\allowbreak{}two\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}twelve\_\allowbreak{}mul} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5450} \\
+Theorem 1.4(4) ($v_2(a(24n+6)) = 3$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}padic\allowbreak{}Val\allowbreak{}Int\_\allowbreak{}two\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}twenty\allowbreak{}Four\_\allowbreak{}add\_\allowbreak{}six} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5460} \\
+Theorem 1.4(4) ($v_2(a(48n+42)) = 4$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}padic\allowbreak{}Val\allowbreak{}Int\_\allowbreak{}two\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}forty\allowbreak{}Eight\_\allowbreak{}add\_\allowbreak{}forty\allowbreak{}Two} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5475} \\
+Theorem 1.4(4) ($32 \mid a(48n+18)$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}thirty\allowbreak{}Two\_\allowbreak{}dvd\_\allowbreak{}seq\allowbreak{}A\_\allowbreak{}forty\allowbreak{}Eight\_\allowbreak{}add\_\allowbreak{}eighteen} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5485} \\
+Theorem 1.5(2) (eq. $(1.19)$, mod-$9$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}nine\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5537} \\
+Theorem 1.5(2) (min. pair $(72, 1)$ mod $9$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}nine\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5618} \\
+Theorem 1.5(1) (mod-$3$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}three\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5641} \\
+Theorem 1.5(1) (min. pair $(24, 0)$ mod $3$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}three\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5674} \\
+Theorem 1.5(1) ($8$ zeros in $[0, 24)$ mod $3$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}three\_\allowbreak{}zero\_\allowbreak{}count} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5695} \\
+Theorem 1.5(1) (period $24 \cdot 3^{3r-2}$ mod $3^r$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}three\_\allowbreak{}pow\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5704} \\
+Theorem 1.5(3) (eq. $(1.20)$, mod-$5$ rationality) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}ogf\allowbreak{}Mod\_\allowbreak{}five\_\allowbreak{}rational} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5750} \\
+Theorem 1.5(3) (min. pair $(120, 0)$ mod $5$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}five\_\allowbreak{}minimal\_\allowbreak{}period} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5796} \\
+Theorem 1.5(3) ($24$ zeros in $[0, 120)$ mod $5$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}five\_\allowbreak{}zero\_\allowbreak{}count} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5838} \\
+Theorem 1.5(3) (period $120 \cdot 5^{3r-2}$ mod $5^r$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}mod\_\allowbreak{}five\_\allowbreak{}pow\_\allowbreak{}periodic} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5854} \\
+Theorem 1.5(4) ($a(n) \ne 0$ for $n \not\equiv 18 \pmod{48}$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}ne\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}mod\_\allowbreak{}forty\allowbreak{}Eight} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5888} \\
+Theorem 1.5(4) ($a(n) \ne 0$ for $n \not\equiv 210 \pmod{240}$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}ne\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}mod\_\allowbreak{}two\allowbreak{}Forty} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L5906} \\
+Theorem 1.5(5) / Table 1 ($a(0), \ldots, a(8)$) & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}seq\allowbreak{}A\_\allowbreak{}initial\_\allowbreak{}values} & \leandecl{Oeis\allowbreak{}A363110.\allowbreak{}lean\#\allowbreak{}L6105} \\
+\end{longtable}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+J.-P. Allouche and J. Shallit,
+\emph{Automatic Sequences: Theory, Applications, Generalizations},
+Cambridge University Press, Cambridge, 2003.
+\url{https://doi.org/10.1017/CBO9780511546563}
+
+\bibitem{ref2}
+Cedric Chauve,
+Sequence A067948: Triangle of labeled rooted trees according to the number of increasing edges,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc., March 19, 2002.
+\url{https://oeis.org/A067948}
+
+\bibitem{ref3}
+L. Comtet,
+\emph{Advanced Combinatorics: The Art of Finite and Infinite Expansions},
+revised and enlarged ed., D. Reidel Publishing Co., Dordrecht, 1974.
+\url{https://doi.org/10.1007/978-94-010-2196-8}
+
+\bibitem{ref4}
+Paul~D. Hanna,
+Sequence A204064: G.f.: $\mathrm{Sum}_{n \ge 0}\, x^n \mathrm{Product}_{k=1..n}\, (k + n x) / (1 + k x + n x^2)$,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc., January 9, 2013.
+\url{https://oeis.org/A204064}
+
+\bibitem{ref5}
+Paul~D. Hanna,
+Sequence A204066: G.f.: $\mathrm{Sum}_{n \ge 0}\, x^n \mathrm{Product}_{k=1..n}\, (n + k x) / (1 + n x + k x^2)$,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc., January 9, 2013.
+\url{https://oeis.org/A204066}
+
+\bibitem{ref6}
+Paul~D. Hanna,
+Sequence A316370: E.g.f.: $\mathrm{Sum}_{n \ge 0}\, (x^n / n!)\, \mathrm{Product}_{k=1..n}\, (n + 1 - k) + k x$,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc., July 12, 2018.
+\url{https://oeis.org/A316370}
+
+\bibitem{ref7}
+Paul~D. Hanna,
+Sequence A363110: G.f.: $\mathrm{Sum}_{n \ge 0}\, x^n \mathrm{Product}_{k=1..n}\, (k + (n - k + 1) x) / (1 + k x + (n - k + 1) x^2)$,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc., June 2, 2023.
+\url{https://oeis.org/A363110}
+
+\bibitem{ref8}
+N. Heninger, E.~M. Rains, and N.~J.~A. Sloane,
+On the integrality of $n$th roots of generating functions,
+\emph{J. Combin. Theory Ser. A} \textbf{113} (2006), no.~8, 1732--1745.
+\url{https://doi.org/10.1016/j.jcta.2006.03.018}
+
+\bibitem{ref9}
+K. Ireland and M. Rosen,
+\emph{A Classical Introduction to Modern Number Theory},
+2nd ed., Graduate Texts in Mathematics, vol.~84, Springer-Verlag, New York, 1990.
+\url{https://doi.org/10.1007/978-1-4757-2103-4}
+
+\bibitem{ref10}
+A.~M. Khidr and B.~S. El-Desouky,
+A symmetric sum involving the Stirling numbers of the first kind,
+\emph{European J. Combin.} \textbf{5} (1984), no.~1, 51--54.
+\url{https://doi.org/10.1016/S0195-6698(84)80018-9}
+
+\bibitem{ref11}
+R. Lidl and H. Niederreiter,
+\emph{Finite Fields},
+2nd ed., Encyclopedia of Mathematics and its Applications, vol.~20,
+Cambridge University Press, Cambridge, 1997.
+\url{https://doi.org/10.1017/CBO9780511525926}
+
+\bibitem{ref12}
+N.~J.~A. Sloane,
+Sequence A000169: Number of labeled rooted trees with $n$ nodes: $n^{n-1}$,
+\emph{The On-Line Encyclopedia of Integer Sequences}, OEIS Foundation Inc.
+\url{https://oeis.org/A000169}
+
+\bibitem{ref13}
+R.~P. Stanley,
+\emph{Enumerative Combinatorics}, Vol.~1, 2nd ed.,
+Cambridge Studies in Advanced Mathematics, vol.~49,
+Cambridge University Press, Cambridge, 2012.
+\url{https://doi.org/10.1017/CBO9781139058520}
+
+\end{thebibliography}
+
+\end{document}
